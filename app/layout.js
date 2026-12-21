@@ -6,6 +6,7 @@ import SessionWrapper from "@/components/SessionWrapper";
 // import { CartProvider } from "@/context/CartContext";
 import RouteLoader from "@/components/RouteLoader";
 import { Toaster } from "react-hot-toast";
+import { PortfolioModeProvider } from "@/components/portfolio/PortfolioModeContext";
 // import { CheckoutProvider } from "@/context/CheckoutContext";
 // import NotificationProvider from "@/components/NotificationProvider";
 
@@ -20,8 +21,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Portfolio",
-  description: "Get your style up!",
+  title: "Luv Agarwal | Portfolio",
+  description: "Full-Stack Web Developer, Cross-Platform App Builder, and Cybersecurity Explorer.",
 };
 
 export default function RootLayout({ children }) {
@@ -31,22 +32,24 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <SessionWrapper>
-          {/* <NotificationProvider /> */}
-          {/* <CartProvider> */}
-            {/* <RouteLoader> */}
-              {/* <CheckoutProvider> */}
+          <PortfolioModeProvider>
+            {/* <NotificationProvider /> */}
+            {/* <CartProvider> */}
+              {/* <RouteLoader> */}
+                {/* <CheckoutProvider> */}
 
 
-              {/* <Navbar /> */}
-              <div className="min-h-screen">
+                {/* <Navbar /> */}
+                <div className="min-h-screen">
 
-                {children}
+                  {children}
 
-              </div>
-              {/* <Footer /> */}
-              {/* </CheckoutProvider> */}
-            {/* </RouteLoader> */}
-          {/* </CartProvider> */}
+                </div>
+                {/* <Footer /> */}
+                {/* </CheckoutProvider> */}
+              {/* </RouteLoader> */}
+            {/* </CartProvider> */}
+          </PortfolioModeProvider>
         </SessionWrapper>
         <Toaster
           position="top-center"

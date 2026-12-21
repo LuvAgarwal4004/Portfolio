@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import * as THREE from "three";
+import { PortfolioModeSwitch } from "@/components/portfolio/PortfolioModeContext";
 
 const NAV_ITEMS = [
   { id: "about", href: "/about", code: "001", label: "ABOUT" },
@@ -668,6 +669,7 @@ export default function HorrorRoomShell({
           </div>
           <span className="status-light" />
           <span>{code}</span>
+          <PortfolioModeSwitch variant="immersive" />
         </div>
       </header>
 

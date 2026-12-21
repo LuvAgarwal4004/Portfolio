@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import * as THREE from "three";
+import { PortfolioModeSwitch } from "@/components/portfolio/PortfolioModeContext";
 
 const CARD_W = 2.18;
 const CARD_H = 3.52;
@@ -2149,8 +2150,7 @@ export default function SkillsView({
         </nav>
 
         <div className="hud-status">
-          <span className="status-dot" />
-          <span>SKILLS / 003</span>
+          <PortfolioModeSwitch variant="immersive" />
         </div>
       </header>
 

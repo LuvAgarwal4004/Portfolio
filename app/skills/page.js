@@ -1,5 +1,5 @@
 import { Cinzel, Cormorant } from "next/font/google";
-import SkillsView from "@/components/horror/views/SkillsView";
+import { SkillsModeRouter } from "@/components/portfolio/ModeViews";
 
 const cinzel = Cinzel({
   subsets: ["latin"],
@@ -12,15 +12,15 @@ const cormorant = Cormorant({
 });
 
 export const metadata = {
-  title: "Skills | The Unknown Room",
+  title: "Skills | Luv Agarwal",
   description:
-    "Haunted dull-chromic tarot cards detailing Fullstack Web Development, Cross-Platform Apps, and Cybersecurity.",
+    "Full-stack web development, cross-platform mobile apps, and cybersecurity capabilities.",
 };
 
 export default function SkillsPage() {
   return (
     <div className={`${cinzel.variable} ${cormorant.variable}`}>
-      <SkillsView
+      <SkillsModeRouter
         displayFontFamily={cinzel.style.fontFamily}
         bodyFontFamily={cormorant.style.fontFamily}
       />

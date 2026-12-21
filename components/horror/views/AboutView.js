@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import * as THREE from "three";
+import { PortfolioModeSwitch } from "@/components/portfolio/PortfolioModeContext";
 
 const PAPER_W = 6.2;
 const PAPER_H = 5.3;
@@ -1535,8 +1536,7 @@ export default function AboutView() {
         </nav>
 
         <div className="hud-status">
-          <span className="status-dot" />
-          <span>IDENTITY / 001</span>
+          <PortfolioModeSwitch variant="immersive" />
         </div>
       </header>
 

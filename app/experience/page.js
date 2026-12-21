@@ -1,10 +1,10 @@
-import ExperienceView from "@/components/horror/views/ExperienceView";
+import { ExperienceModeRouter } from "@/components/portfolio/ModeViews";
 
 export const metadata = {
-  title: "Experience | The Unknown Room",
-  description: "Field notes — My experience, learning and milestones.",
+  title: "Experience | Luv Agarwal",
+  description: "Field notes — engineering milestones, freelance projects, and learning journey.",
 };
 
 export default function ExperiencePage() {
-  return <ExperienceView />;
+  return <ExperienceModeRouter />;
 }

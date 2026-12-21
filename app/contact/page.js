@@ -1,10 +1,20 @@
-import ContactView from "@/components/horror/views/ContactView";
+import { Cinzel } from "next/font/google";
+import { ContactModeRouter } from "@/components/portfolio/ModeViews";
+
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  variable: "--font-contact-serif",
+});
 
 export const metadata = {
-  title: "Contact | The Unknown Room",
-  description: "Transmission — Get in touch.",
+  title: "Contact | Luv Agarwal",
+  description: "Direct contact channels — WhatsApp, phone, GitHub, and LinkedIn.",
 };
 
 export default function ContactPage() {
-  return <ContactView />;
+  return (
+    <div className={cinzel.variable}>
+      <ContactModeRouter displayFontFamily={cinzel.style.fontFamily} />
+    </div>
+  );
 }

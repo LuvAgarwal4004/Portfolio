@@ -297,6 +297,23 @@ export function makeGraniteTextures(seed = 501, maxAniso = 4) {
   return { map, bumpMap };
 }
 
+function drawChiseledText(ctx, bCtx, text, x, y, depthBoost = 1) {
+  // Subtle upper-left granite lip catchlight.
+  ctx.fillStyle = "rgba(208, 215, 226, 0.56)";
+  ctx.fillText(text, x - 1.6, y - 1.6);
+  // Deep sunken shadow inside bottom-right wall of carved trench.
+  ctx.fillStyle = "rgba(6, 7, 10, 0.96)";
+  ctx.fillText(text, x + 2.2, y + 2.8);
+  // Recessed dark weathered stone floor of the dug-in groove.
+  ctx.fillStyle = "#12151a";
+  ctx.fillText(text, x, y);
+
+  if (bCtx) {
+    bCtx.fillStyle = depthBoost > 1 ? "#121212" : "#1c1c1c";
+    bCtx.fillText(text, x, y);
+  }
+}
+
 export function makeHeadstoneTextures(project, displayFont, maxAniso = 4) {
   const w = 768;
   const h = 840;
@@ -310,95 +327,81 @@ export function makeHeadstoneTextures(project, displayFont, maxAniso = 4) {
   bCanvas.height = h;
   const bCtx = bCanvas.getContext("2d");
 
-  const eCanvas = document.createElement("canvas");
-  eCanvas.width = w;
-  eCanvas.height = h;
-  const eCtx = eCanvas.getContext("2d");
-
   const drawFace = (dispFont) => {
     const rand = seededRand(880 + project.numeral.length * 91);
 
+    // Medium weathered moonlit granite so dark chiseled letters read naturally & sharply without glow.
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#434852");
-    g.addColorStop(0.55, "#31353e");
-    g.addColorStop(1, "#1e2228");
+    g.addColorStop(0, "#626874");
+    g.addColorStop(0.55, "#4c515c");
+    g.addColorStop(1, "#32363e");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
 
-    bCtx.fillStyle = "#848484";
+    bCtx.fillStyle = "#8a8a8a";
     bCtx.fillRect(0, 0, w, h);
 
-    eCtx.fillStyle = "#000000";
-    eCtx.fillRect(0, 0, w, h);
-
-    // Pitted weathered granite speckle & vertical rain-wash streaks.
+    // Pitted weathered granite speckle & rain-wash patina.
     for (let i = 0; i < 3600; i++) {
       const x = rand() * w;
       const y = rand() * h;
       const s = 1 + rand() * 3.8;
       ctx.fillStyle =
         rand() > 0.48
-          ? `rgba(130, 138, 148, ${0.07 + rand() * 0.14})`
-          : `rgba(10, 12, 16, ${0.12 + rand() * 0.2})`;
+          ? `rgba(155, 164, 176, ${0.08 + rand() * 0.14})`
+          : `rgba(14, 16, 20, ${0.12 + rand() * 0.18})`;
       ctx.fillRect(x, y, s, s);
-      bCtx.fillStyle = rand() > 0.5 ? "rgba(180,180,180,0.22)" : "rgba(65,65,65,0.25)";
+      bCtx.fillStyle = rand() > 0.5 ? "rgba(185,185,185,0.22)" : "rgba(65,65,65,0.25)";
       bCtx.fillRect(x, y, s, s);
     }
 
     // Carved inner arch outline groove.
-    const drawArchBorder = (tCtx, col, lw) => {
+    const drawArchBorder = (tCtx, col, lw, ox = 0, oy = 0) => {
       tCtx.strokeStyle = col;
       tCtx.lineWidth = lw;
       tCtx.beginPath();
-      tCtx.moveTo(64, h - 54);
-      tCtx.lineTo(64, 290);
-      tCtx.quadraticCurveTo(64, 72, w * 0.5, 72);
-      tCtx.quadraticCurveTo(w - 64, 72, w - 64, 290);
-      tCtx.lineTo(w - 64, h - 54);
+      tCtx.moveTo(64 + ox, h - 54 + oy);
+      tCtx.lineTo(64 + ox, 290 + oy);
+      tCtx.quadraticCurveTo(64 + ox, 72 + oy, w * 0.5 + ox, 72 + oy);
+      tCtx.quadraticCurveTo(w - 64 + ox, 72 + oy, w - 64 + ox, 290 + oy);
+      tCtx.lineTo(w - 64 + ox, h - 54 + oy);
       tCtx.closePath();
       tCtx.stroke();
     };
-    drawArchBorder(ctx, "rgba(18, 20, 24, 0.86)", 8);
-    drawArchBorder(ctx, "rgba(165, 172, 184, 0.34)", 3);
-    drawArchBorder(bCtx, "#282828", 8);
+    drawArchBorder(ctx, "rgba(205, 212, 224, 0.45)", 3, -1.5, -1.5);
+    drawArchBorder(ctx, "rgba(10, 12, 16, 0.9)", 8, 1.5, 1.5);
+    drawArchBorder(bCtx, "#181818", 9);
 
-    // Gothic ornamental diamond/cross crest near arch apex.
-    const drawCrest = (tCtx, stroke, fill) => {
+    // Chiseled gothic cross crest near arch apex (pure carved stone, no glow).
+    const drawCrest = (tCtx, stroke, ox = 0, oy = 0) => {
       tCtx.strokeStyle = stroke;
-      tCtx.fillStyle = fill;
-      tCtx.lineWidth = 4;
+      tCtx.lineWidth = 4.5;
       tCtx.beginPath();
-      tCtx.moveTo(w * 0.5, 122);
-      tCtx.lineTo(w * 0.5, 224);
-      tCtx.moveTo(w * 0.5 - 38, 158);
-      tCtx.lineTo(w * 0.5 + 38, 158);
+      tCtx.moveTo(w * 0.5 + ox, 122 + oy);
+      tCtx.lineTo(w * 0.5 + ox, 224 + oy);
+      tCtx.moveTo(w * 0.5 - 38 + ox, 158 + oy);
+      tCtx.lineTo(w * 0.5 + 38 + ox, 158 + oy);
       tCtx.stroke();
       tCtx.beginPath();
-      tCtx.arc(w * 0.5, 158, 18, 0, Math.PI * 2);
+      tCtx.arc(w * 0.5 + ox, 158 + oy, 18, 0, Math.PI * 2);
       tCtx.stroke();
     };
-    drawCrest(ctx, "rgba(195, 186, 166, 0.72)", "transparent");
-    drawCrest(bCtx, "#383838", "transparent");
-    drawCrest(eCtx, "rgba(255, 208, 128, 0.48)", "transparent");
+    drawCrest(ctx, "rgba(206, 214, 224, 0.45)", -1.5, -1.5);
+    drawCrest(ctx, "rgba(10, 12, 15, 0.92)", 1.5, 1.5);
+    drawCrest(bCtx, "#1c1c1c");
 
-    // Roman tomb numeral + etched header.
     ctx.textAlign = "center";
-    eCtx.textAlign = "center";
     bCtx.textAlign = "center";
 
-    ctx.fillStyle = "#c8beaa";
     ctx.font = `700 32px ${dispFont}, Georgia, serif`;
-    ctx.fillText(`◆  ${project.code}  ◆`, w * 0.5, 286);
-    eCtx.fillStyle = "rgba(255, 212, 134, 0.52)";
-    eCtx.font = ctx.font;
-    eCtx.fillText(`◆  ${project.code}  ◆`, w * 0.5, 286);
+    bCtx.font = ctx.font;
+    drawChiseledText(ctx, bCtx, `◆  ${project.code}  ◆`, w * 0.5, 286, 1);
 
-    // Bold chiseled upright Project Name — readable clearly across the whole graveyard!
+    // Bold deeply dug-in upright Project Name — crisp chiseled stone readable in moonlight!
     const twoLine = project.nameLines.length > 1;
     const titleSize = twoLine ? 72 : 84;
     const titleFont = `700 ${titleSize}px ${dispFont}, Georgia, serif`;
     ctx.font = titleFont;
-    eCtx.font = titleFont;
     bCtx.font = titleFont;
 
     const startY = twoLine ? 415 : 465;
@@ -406,36 +409,26 @@ export function makeHeadstoneTextures(project, displayFont, maxAniso = 4) {
 
     project.nameLines.forEach((line, li) => {
       const ly = startY + li * stepY;
-      // Deep shadow carve offset + luminous silver-stone front bevel.
-      ctx.fillStyle = "rgba(8, 9, 12, 0.94)";
-      ctx.fillText(line, w * 0.5 + 3, ly + 5);
-      ctx.fillStyle = "#e6dfd2";
-      ctx.fillText(line, w * 0.5, ly);
-
-      bCtx.fillStyle = "#222222";
-      bCtx.fillText(line, w * 0.5, ly);
-
-      eCtx.fillStyle = "rgba(255, 224, 160, 0.62)";
-      eCtx.fillText(line, w * 0.5, ly);
+      drawChiseledText(ctx, bCtx, line, w * 0.5, ly, 2);
     });
 
-    // Subtle engraved divider & subtitle under name.
+    // Chiseled divider & subtitle.
     const subY = twoLine ? 590 : 560;
-    ctx.strokeStyle = "rgba(184, 174, 152, 0.45)";
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(10, 12, 15, 0.85)";
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.moveTo(150, subY - 36);
     ctx.lineTo(w - 150, subY - 36);
     ctx.stroke();
 
-    ctx.fillStyle = "rgba(210, 202, 186, 0.85)";
-    ctx.font = `600 22px ${dispFont}, Georgia, serif`;
-    ctx.fillText(project.subtitle, w * 0.5, subY + 12);
+    ctx.font = `700 22px ${dispFont}, Georgia, serif`;
+    bCtx.font = ctx.font;
+    drawChiseledText(ctx, bCtx, project.subtitle, w * 0.5, subY + 12, 1);
 
     // Moss patina creeping up from tombstone base.
     const baseMoss = ctx.createLinearGradient(0, h - 180, 0, h);
-    baseMoss.addColorStop(0, "rgba(20, 32, 18, 0)");
-    baseMoss.addColorStop(1, "rgba(18, 28, 16, 0.78)");
+    baseMoss.addColorStop(0, "rgba(22, 34, 20, 0)");
+    baseMoss.addColorStop(1, "rgba(18, 28, 16, 0.72)");
     ctx.fillStyle = baseMoss;
     ctx.fillRect(0, h - 180, w, 180);
   };
@@ -444,24 +437,41 @@ export function makeHeadstoneTextures(project, displayFont, maxAniso = 4) {
 
   const map = new THREE.CanvasTexture(cCanvas);
   const bumpMap = new THREE.CanvasTexture(bCanvas);
-  const emissiveMap = new THREE.CanvasTexture(eCanvas);
   map.colorSpace = THREE.SRGBColorSpace;
-  emissiveMap.colorSpace = THREE.SRGBColorSpace;
-  [map, bumpMap, emissiveMap].forEach((t) => {
+  [map, bumpMap].forEach((t) => {
     t.anisotropy = maxAniso;
   });
 
   return {
     map,
     bumpMap,
-    emissiveMap,
     redrawWithFont(nextFont) {
       drawFace(nextFont);
       map.needsUpdate = true;
       bumpMap.needsUpdate = true;
-      emissiveMap.needsUpdate = true;
     },
   };
+}
+
+function drawWrappedChiseled(ctx, bCtx, text, x, y, maxW, lineH) {
+  const words = text.split(" ");
+  let line = "";
+  let curY = y;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(test).width > maxW && line) {
+      drawChiseledText(ctx, bCtx, line, x, curY, 1);
+      line = words[i];
+      curY += lineH;
+    } else {
+      line = test;
+    }
+  }
+  if (line) {
+    drawChiseledText(ctx, bCtx, line, x, curY, 1);
+    curY += lineH;
+  }
+  return curY;
 }
 
 export function makeLedgerSlabTextures(project, displayFont, maxAniso = 4) {
@@ -486,18 +496,18 @@ export function makeLedgerSlabTextures(project, displayFont, maxAniso = 4) {
   const drawLedger = (dispFont) => {
     const rand = seededRand(1904 + project.numeral.length * 73);
 
-    // Dark weathered granite ledger top face.
+    // Weathered granite slab matching upright tombstones; dug-in letters read cleanly even unlit.
     const stoneBg = ctx.createRadialGradient(w * 0.5, h * 0.45, 80, w * 0.5, h * 0.5, h * 0.65);
-    stoneBg.addColorStop(0, "#2f333b");
-    stoneBg.addColorStop(0.65, "#23272e");
-    stoneBg.addColorStop(1, "#16191e");
+    stoneBg.addColorStop(0, "#5c626e");
+    stoneBg.addColorStop(0.65, "#444953");
+    stoneBg.addColorStop(1, "#2a2d34");
     ctx.fillStyle = stoneBg;
     ctx.fillRect(0, 0, w, h);
 
-    bCtx.fillStyle = "#848484";
+    bCtx.fillStyle = "#8a8a8a";
     bCtx.fillRect(0, 0, w, h);
 
-    // Pure black background on emissiveMap so ONLY carved runes & letters illuminate brightly!
+    // Pure black emissive background so ONLY dug-in inscriptions glow once tomb is clicked!
     eCtx.fillStyle = "#000000";
     eCtx.fillRect(0, 0, w, h);
 
@@ -508,16 +518,16 @@ export function makeLedgerSlabTextures(project, displayFont, maxAniso = 4) {
       const s = 1 + rand() * 3.5;
       ctx.fillStyle =
         rand() > 0.5
-          ? `rgba(110, 118, 128, ${0.06 + rand() * 0.12})`
-          : `rgba(8, 10, 13, ${0.14 + rand() * 0.18})`;
+          ? `rgba(148, 156, 168, ${0.07 + rand() * 0.12})`
+          : `rgba(12, 14, 18, ${0.12 + rand() * 0.18})`;
       ctx.fillRect(x, y, s, s);
-      bCtx.fillStyle = rand() > 0.5 ? "rgba(170,170,170,0.2)" : "rgba(65,65,65,0.22)";
+      bCtx.fillStyle = rand() > 0.5 ? "rgba(175,175,175,0.22)" : "rgba(65,65,65,0.24)";
       bCtx.fillRect(x, y, s, s);
     }
 
-    // Subtle stone veins & cracks near outer corners.
-    ctx.strokeStyle = "rgba(10, 12, 15, 0.58)";
-    ctx.lineWidth = 2.2;
+    // Subtle hairline cracks & moss tinting near outer stone edge.
+    ctx.strokeStyle = "rgba(10, 12, 15, 0.68)";
+    ctx.lineWidth = 2.4;
     for (let c = 0; c < 6; c++) {
       let cx = rand() > 0.5 ? rand() * 140 : w - rand() * 140;
       let cy = rand() * h;
@@ -531,76 +541,75 @@ export function makeLedgerSlabTextures(project, displayFont, maxAniso = 4) {
       ctx.stroke();
     }
 
-    // Double chiseled outer gothic granite frame border.
-    const drawBorders = (tCtx, col1, col2) => {
+    // Double chiseled outer border groove (stone highlight lip + deep cut + emissive rune groove).
+    const drawBorders = (tCtx, col1, col2, ox = 0, oy = 0) => {
       tCtx.strokeStyle = col1;
       tCtx.lineWidth = 5;
-      roundRect(tCtx, 42, 42, w - 84, h - 84, 18);
+      roundRect(tCtx, 42 + ox, 42 + oy, w - 84, h - 84, 18);
       tCtx.stroke();
 
       tCtx.strokeStyle = col2;
-      tCtx.lineWidth = 2.4;
-      roundRect(tCtx, 62, 62, w - 124, h - 124, 12);
+      tCtx.lineWidth = 2.5;
+      roundRect(tCtx, 62 + ox, 62 + oy, w - 124, h - 124, 12);
       tCtx.stroke();
     };
-    drawBorders(ctx, "#4f483b", "rgba(178, 158, 118, 0.55)");
-    drawBorders(bCtx, "#2a2a2a", "#484848");
-    drawBorders(eCtx, "rgba(255, 205, 118, 0.36)", "rgba(255, 220, 148, 0.55)");
+    drawBorders(ctx, "rgba(204, 212, 224, 0.35)", "rgba(204, 212, 224, 0.28)", -1.5, -1.5);
+    drawBorders(ctx, "rgba(10, 12, 15, 0.9)", "rgba(12, 14, 18, 0.85)", 1.5, 1.5);
+    drawBorders(bCtx, "#1c1c1c", "#2e2e2e");
+    drawBorders(eCtx, "rgba(255, 208, 124, 0.42)", "rgba(255, 224, 154, 0.62)");
 
-    // Corner bronze rosette studs.
+    // Carved corner stone rosettes.
     for (const [rx, ry] of [
       [82, 82],
       [w - 82, 82],
       [82, h - 82],
       [w - 82, h - 82],
     ]) {
-      ctx.fillStyle = "#8a7a5c";
+      ctx.fillStyle = "rgba(12, 14, 18, 0.88)";
       ctx.beginPath();
       ctx.arc(rx, ry, 10, 0, Math.PI * 2);
       ctx.fill();
-      eCtx.fillStyle = "rgba(255, 214, 132, 0.62)";
+      bCtx.fillStyle = "#1a1a1a";
+      bCtx.beginPath();
+      bCtx.arc(rx, ry, 10, 0, Math.PI * 2);
+      bCtx.fill();
+      eCtx.fillStyle = "rgba(255, 216, 138, 0.65)";
       eCtx.beginPath();
       eCtx.arc(rx, ry, 9, 0, Math.PI * 2);
       eCtx.fill();
     }
 
-    // 1. Project Header carved at top of horizontal slab.
+    // 1. Project Header deeply carved into stone (glows when tomb clicked).
     ctx.textAlign = "center";
     eCtx.textAlign = "center";
     bCtx.textAlign = "center";
 
     const tagText = `◆  ARCHIVE ${project.code}  ◆`;
-    ctx.fillStyle = "#b5a788";
     ctx.font = `700 22px ${dispFont}, Georgia, serif`;
-    ctx.fillText(tagText, w * 0.5, 118);
-    eCtx.fillStyle = "rgba(255, 216, 140, 0.72)";
+    bCtx.font = ctx.font;
     eCtx.font = ctx.font;
+    drawChiseledText(ctx, bCtx, tagText, w * 0.5, 118, 1);
+    eCtx.fillStyle = "rgba(255, 218, 142, 0.78)";
     eCtx.fillText(tagText, w * 0.5, 118);
 
-    // Big sculpted Title.
+    // Big sculpted Title carved into slab.
     const titleFont = `700 62px ${dispFont}, Georgia, serif`;
     ctx.font = titleFont;
     eCtx.font = titleFont;
     bCtx.font = titleFont;
-
-    ctx.fillStyle = "rgba(6, 7, 10, 0.92)";
-    ctx.fillText(project.name, w * 0.5 + 3, 196);
-    ctx.fillStyle = "#e7dcc4";
-    ctx.fillText(project.name, w * 0.5, 193);
-    bCtx.fillStyle = "#222222";
-    bCtx.fillText(project.name, w * 0.5, 193);
-    eCtx.fillStyle = "#ffebc0";
+    drawChiseledText(ctx, bCtx, project.name, w * 0.5, 193, 2);
+    eCtx.fillStyle = "#fff1cf";
     eCtx.fillText(project.name, w * 0.5, 193);
 
-    const subFont = `600 22px ${dispFont}, Georgia, serif`;
-    ctx.fillStyle = "#a89b80";
+    const subFont = `700 22px ${dispFont}, Georgia, serif`;
     ctx.font = subFont;
-    ctx.fillText(project.subtitle, w * 0.5, 238);
-    eCtx.fillStyle = "rgba(255, 224, 158, 0.74)";
+    bCtx.font = subFont;
     eCtx.font = subFont;
+    drawChiseledText(ctx, bCtx, project.subtitle, w * 0.5, 238, 1);
+    eCtx.fillStyle = "rgba(255, 226, 162, 0.8)";
     eCtx.fillText(project.subtitle, w * 0.5, 238);
 
-    // 2. Highlighted Feature Plaques wrapped cleanly.
+    // 2. Dug-in Highlight Feature Plaques wrapped cleanly.
     const chipFont = `700 22px ${dispFont}, Arial, sans-serif`;
     ctx.font = chipFont;
     const chipH = 44;
@@ -630,45 +639,54 @@ export function makeLedgerSlabTextures(project, displayFont, maxAniso = 4) {
     for (const r of rows) {
       let curX = w * 0.5 - r.totalW * 0.5;
       for (const item of r.items) {
-        ctx.fillStyle = "rgba(18, 20, 26, 0.9)";
+        ctx.fillStyle = "rgba(34, 38, 46, 0.55)";
         roundRect(ctx, curX, chipY, item.width, chipH, 7);
         ctx.fill();
-        ctx.strokeStyle = "#a99164";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(10, 12, 16, 0.9)";
+        ctx.lineWidth = 2.6;
         ctx.stroke();
 
-        eCtx.strokeStyle = "rgba(255, 210, 126, 0.75)";
-        eCtx.lineWidth = 2.2;
+        bCtx.strokeStyle = "#222222";
+        bCtx.lineWidth = 3;
+        roundRect(bCtx, curX, chipY, item.width, chipH, 7);
+        bCtx.stroke();
+
+        eCtx.strokeStyle = "rgba(255, 212, 130, 0.78)";
+        eCtx.lineWidth = 2.4;
         roundRect(eCtx, curX, chipY, item.width, chipH, 7);
         eCtx.stroke();
 
-        ctx.fillStyle = "#f2e7cf";
         ctx.font = chipFont;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(item.label, curX + item.width * 0.5, chipY + chipH * 0.53);
+        bCtx.font = chipFont;
+        bCtx.textAlign = "center";
+        bCtx.textBaseline = "middle";
+        drawChiseledText(ctx, bCtx, item.label, curX + item.width * 0.5, chipY + chipH * 0.53, 1);
 
-        eCtx.fillStyle = "#ffdf9e";
+        eCtx.fillStyle = "#ffe3a2";
         eCtx.font = chipFont;
         eCtx.textAlign = "center";
         eCtx.textBaseline = "middle";
         eCtx.fillText(item.label, curX + item.width * 0.5, chipY + chipH * 0.53);
 
         ctx.textBaseline = "alphabetic";
+        bCtx.textBaseline = "alphabetic";
         eCtx.textBaseline = "alphabetic";
         curX += item.width + gapX;
       }
       chipY += chipH + gapY;
     }
 
-    // Divider bar below highlights.
+    // Carved divider bar below highlights.
     const divY = chipY + 14;
     for (const [tCtx, col] of [
-      [ctx, "rgba(176, 152, 108, 0.48)"],
-      [eCtx, "rgba(255, 212, 128, 0.65)"],
+      [ctx, "rgba(10, 12, 15, 0.85)"],
+      [bCtx, "#202020"],
+      [eCtx, "rgba(255, 214, 132, 0.72)"],
     ]) {
       tCtx.strokeStyle = col;
-      tCtx.lineWidth = 2;
+      tCtx.lineWidth = 2.5;
       tCtx.beginPath();
       tCtx.moveTo(106, divY);
       tCtx.lineTo(w * 0.5 - 30, divY);
@@ -677,48 +695,46 @@ export function makeLedgerSlabTextures(project, displayFont, maxAniso = 4) {
       tCtx.stroke();
     }
 
-    // 3. Recessed luminous stone tablet & full readable description!
+    // 3. Recessed carved stone ledger tablet & dug-in description (glows softly when clicked!).
     const textX = 110;
     const textMaxW = w - 220;
     const textStartY = divY + 64;
-    const bodyFont = `600 37px Georgia, "Times New Roman", serif`;
+    const bodyFont = `700 37px Georgia, "Times New Roman", serif`;
 
-    // Slight dark stone depression behind description for punchy legibility.
-    ctx.fillStyle = "rgba(11, 13, 17, 0.62)";
+    // Shallow chiselled stone recess panel.
+    ctx.fillStyle = "rgba(74, 80, 90, 0.25)";
     roundRect(ctx, 88, divY + 18, w - 176, 1445 - (divY + 18), 12);
     ctx.fill();
+    ctx.strokeStyle = "rgba(10, 12, 16, 0.82)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
 
     ctx.textAlign = "left";
     ctx.font = bodyFont;
-    ctx.fillStyle = "rgba(6, 7, 10, 0.9)";
-    drawWrappedText(ctx, project.slabSummary, textX + 2, textStartY + 3, textMaxW, 54);
-    ctx.fillStyle = "#cfc3a8";
-    drawWrappedText(ctx, project.slabSummary, textX, textStartY, textMaxW, 54);
-
     bCtx.textAlign = "left";
     bCtx.font = bodyFont;
-    bCtx.fillStyle = "#323232";
-    drawWrappedText(bCtx, project.slabSummary, textX, textStartY, textMaxW, 54);
+    drawWrappedChiseled(ctx, bCtx, project.slabSummary, textX, textStartY, textMaxW, 54);
 
-    // Glowing luminous rune lettering!
+    // Emissive glow mask for clicked slab illumination (0 intensity when dormant!).
     eCtx.textAlign = "left";
     eCtx.font = bodyFont;
-    eCtx.shadowColor = "rgba(255, 200, 100, 0.45)";
-    eCtx.shadowBlur = 10;
-    eCtx.fillStyle = "#fff1cf";
+    eCtx.shadowColor = "rgba(255, 204, 110, 0.45)";
+    eCtx.shadowBlur = 9;
+    eCtx.fillStyle = "#fff2d2";
     drawWrappedText(eCtx, project.slabSummary, textX, textStartY, textMaxW, 54);
     eCtx.shadowBlur = 0;
 
-    // 4. Bottom glowing action seal prompting second click to open casket!
+    // 4. Bottom dug-in action prompt (glows when tomb clicked!).
     const footFont = `700 22px ${dispFont}, Georgia, serif`;
     const promptTxt = "◆  CLICK THIS STONE SLAB AGAIN TO OPEN THE CASKET  ◆";
     ctx.textAlign = "center";
-    ctx.fillStyle = "#d8c08e";
     ctx.font = footFont;
-    ctx.fillText(promptTxt, w * 0.5, h - 102);
+    bCtx.textAlign = "center";
+    bCtx.font = footFont;
+    drawChiseledText(ctx, bCtx, promptTxt, w * 0.5, h - 102, 1);
 
     eCtx.textAlign = "center";
-    eCtx.fillStyle = "#ffd986";
+    eCtx.fillStyle = "#ffdf92";
     eCtx.font = footFont;
     eCtx.fillText(promptTxt, w * 0.5, h - 102);
   };
@@ -1271,11 +1287,8 @@ export function buildTombUnit(project, index, total, shared) {
   const headFaceMat = new THREE.MeshStandardMaterial({
     map: headTex.map,
     bumpMap: headTex.bumpMap,
-    bumpScale: 0.016,
-    emissiveMap: headTex.emissiveMap,
-    emissive: new THREE.Color(0xffe19c),
-    emissiveIntensity: 0.22,
-    roughness: 0.88,
+    bumpScale: 0.044,
+    roughness: 0.86,
     metalness: 0.06,
   });
   const headFaceMesh = tagMesh(new THREE.Mesh(headFaceGeo, headFaceMat));
@@ -1299,12 +1312,12 @@ export function buildTombUnit(project, index, total, shared) {
   const ledgerTopMat = new THREE.MeshStandardMaterial({
     map: ledgerTex.map,
     bumpMap: ledgerTex.bumpMap,
-    bumpScale: 0.014,
+    bumpScale: 0.04,
     emissiveMap: ledgerTex.emissiveMap,
-    emissive: new THREE.Color(0xffdca0),
-    emissiveIntensity: 0.08,
+    emissive: new THREE.Color(0xffe19c),
+    emissiveIntensity: 0,
     roughness: 0.84,
-    metalness: 0.1,
+    metalness: 0.08,
   });
   const ledgerTopGeo = new THREE.PlaneGeometry(SLAB_W - 0.08, SLAB_D - 0.08);
   const ledgerTopMesh = tagMesh(new THREE.Mesh(ledgerTopGeo, ledgerTopMat));

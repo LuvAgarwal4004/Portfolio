@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import * as THREE from "three";
+import { PortfolioModeSwitch } from "@/components/portfolio/PortfolioModeContext";
 import {
   PROJECTS,
   SLAB_W,
@@ -815,9 +816,8 @@ export default function ProjectsView({ displayFontFamily = "Cinzel, Georgia, ser
         tomb.bulbMat.emissiveIntensity = lanternLevel * 2.4;
         tomb.haloMat.opacity = clamp(lanternLevel * 0.65, 0, 0.85);
 
-        // Luminous carved description text & headstone subtle warmth!
-        tomb.ledgerTopMat.emissiveIntensity = 0.08 + st.glowLevel * 1.65;
-        tomb.headFaceMat.emissiveIntensity = 0.22 + st.glowLevel * 0.62;
+        // Dormant slabs read as plain dug-in stone; clicked slab ignites warm glow inside carved runes.
+        tomb.ledgerTopMat.emissiveIntensity = st.glowLevel * 1.45;
 
         // Casket heavy stone lid opening/closing animation + tectonic tremor!
         const lidGoal = isCurrent && currentPhase === "open" ? 1 : 0;
@@ -1027,7 +1027,6 @@ export default function ProjectsView({ displayFontFamily = "Cinzel, Georgia, ser
       tombs.forEach((t) => {
         t.headTex.map.dispose();
         t.headTex.bumpMap.dispose();
-        t.headTex.emissiveMap.dispose();
         t.ledgerTex.map.dispose();
         t.ledgerTex.bumpMap.dispose();
         t.ledgerTex.emissiveMap.dispose();
@@ -1084,8 +1083,7 @@ export default function ProjectsView({ displayFontFamily = "Cinzel, Georgia, ser
         </nav>
 
         <div className="hud-status">
-          <span className="status-dot" />
-          <span>PROJECTS / 002</span>
+          <PortfolioModeSwitch variant="immersive" />
         </div>
       </header>
 

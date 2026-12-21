@@ -1,10 +1,10 @@
-import AboutView from "@/components/horror/views/AboutView";
+import { AboutModeRouter } from "@/components/portfolio/ModeViews";
 
 export const metadata = {
-  title: "About | The Unknown Room",
-  description: "Behind the screen — A little about the person building things.",
+  title: "About | Luv Agarwal",
+  description: "Behind the screen — background, education, engineering path, and curiosity.",
 };
 
 export default function AboutPage() {
-  return <AboutView />;
+  return <AboutModeRouter />;
 }
