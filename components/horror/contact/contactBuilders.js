@@ -566,8 +566,8 @@ export function buildRoyalRotaryTelephone(displayFont, maxAniso = 4) {
 
   // 4. Elevated Sculpted Rotary Dial Turret Proud of Body — Facing Top-Down Lens!
   const dialMount = new THREE.Group();
-  dialMount.position.set(0, 0.64, 0.36);
-  dialMount.rotation.x = -0.96; // Steep upward face (~55 deg) ideal for overhead viewing & scrolling!
+  dialMount.position.set(0, 0.68, 0.82);
+  dialMount.rotation.x = -0.92; // Steep upward face (~53 deg) completely clear of bodyMesh!
 
   // Deep turned brass & brown housing cup mounting dial cleanly above bodyMesh (never buried inside!).
   const dialCupBase = new THREE.Mesh(
@@ -786,53 +786,16 @@ export function makeNotebookPagesTextures(displayFont, maxAniso = 4) {
     ctx.lineTo(w * 0.5 + 94, h - 54);
     ctx.stroke();
 
-    // ---------------- LEFT PAGE ----------------
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#4d1d12";
-    ctx.font = `700 22px ${dispFont}, Georgia, serif`;
-    ctx.fillText("ARCHIVE FILE · 005", 150, 118);
-
-    ctx.fillStyle = "#16110d";
-    ctx.font = `700 44px ${dispFont}, Georgia, serif`;
-    ctx.fillText("FIELD LEDGER", 150, 168);
-
-    ctx.fillStyle = "#221a14";
-    ctx.font = `600 27px Georgia, serif`;
-    [
-      "Direct transmission channels",
-      "recorded inside this rust-bound",
-      "notebook.",
-      "",
-      "Place your finger in any number",
-      "on the brown rotary dial beside",
-      "this ledger and scroll clockwise",
-      "to the stop hook to ring.",
-    ].forEach((line, idx) => {
-      if (line) ctx.fillText(line, 150, 274 + idx * 54);
-    });
-
-    // Subtle crimson wax seal mark bottom left.
-    ctx.save();
-    ctx.translate(455, 795);
-    ctx.strokeStyle = "rgba(104, 24, 20, 0.55)";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(-110, -28, 220, 56);
-    ctx.fillStyle = "rgba(104, 24, 20, 0.65)";
-    ctx.font = `700 20px "Courier New", monospace`;
-    ctx.textAlign = "center";
-    ctx.fillText("LINE LOG // 26", 0, 7);
-    ctx.restore();
-
-    // ---------------- RIGHT PAGE: READABLE INK CONTACTS ----------------
-    const rightStartX = w * 0.5 + 114;
+    // ---------------- LEFT PAGE: READABLE INK CONTACTS ----------------
+    const leftStartX = 150;
     ctx.textAlign = "left";
     ctx.fillStyle = "#661816";
     ctx.font = `700 22px ${dispFont}, Georgia, serif`;
-    ctx.fillText("VERIFIED CHANNELS · LUV AGARWAL", rightStartX, 118);
+    ctx.fillText("VERIFIED CHANNELS · LUV AGARWAL", leftStartX, 118);
 
     ctx.fillStyle = "#120d0a";
     ctx.font = `700 44px ${dispFont}, Georgia, serif`;
-    ctx.fillText("MY CONTACTS", rightStartX, 168);
+    ctx.fillText("MY CONTACTS", leftStartX, 168);
 
     const entries = [
       { label: "WhatsApp No. —", value: CONTACT_ENTRIES[0].value, isLink: false },
@@ -846,7 +809,7 @@ export function makeNotebookPagesTextures(displayFont, maxAniso = 4) {
 
       ctx.fillStyle = "#4d2817";
       ctx.font = `700 28px ${dispFont}, Georgia, serif`;
-      ctx.fillText(entry.label, rightStartX, baseY);
+      ctx.fillText(entry.label, leftStartX, baseY);
 
       ctx.fillStyle = entry.isLink ? "#102046" : "#0b0806";
       const valFont =
@@ -854,26 +817,64 @@ export function makeNotebookPagesTextures(displayFont, maxAniso = 4) {
           ? `700 27px "Courier New", monospace`
           : `700 42px "Courier New", monospace`;
       ctx.font = valFont;
-      ctx.fillText(entry.value, rightStartX, baseY + 52);
+      ctx.fillText(entry.value, leftStartX, baseY + 52);
 
       if (entry.isLink) {
         const uw = ctx.measureText(entry.value).width;
         ctx.strokeStyle = "#142a5c";
         ctx.lineWidth = 2.8;
         ctx.beginPath();
-        ctx.moveTo(rightStartX, baseY + 60);
-        ctx.lineTo(rightStartX + uw, baseY + 60);
+        ctx.moveTo(leftStartX, baseY + 60);
+        ctx.lineTo(leftStartX + uw, baseY + 60);
         ctx.stroke();
 
         ctx.fillStyle = "#6e1c1c";
         ctx.font = `700 18px "Courier New", monospace`;
-        ctx.fillText("[CLICK LINE TO OPEN]", rightStartX, baseY + 86);
+        ctx.fillText("[CLICK LINE TO OPEN]", leftStartX, baseY + 86);
       }
     });
 
     ctx.fillStyle = "rgba(28, 18, 12, 0.82)";
     ctx.font = `italic 600 26px Georgia, serif`;
-    ctx.fillText("— Luv Agarwal, Kolkata", rightStartX + 120, h - 72);
+    ctx.fillText("— Luv Agarwal, Kolkata", leftStartX + 120, h - 72);
+
+    // ---------------- RIGHT PAGE ----------------
+    const rightStartX = w * 0.5 + 114;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#4d1d12";
+    ctx.font = `700 22px ${dispFont}, Georgia, serif`;
+    ctx.fillText("ARCHIVE FILE · 005", rightStartX, 118);
+
+    ctx.fillStyle = "#16110d";
+    ctx.font = `700 44px ${dispFont}, Georgia, serif`;
+    ctx.fillText("FIELD LEDGER", rightStartX, 168);
+
+    ctx.fillStyle = "#221a14";
+    ctx.font = `600 27px Georgia, serif`;
+    [
+      "Direct transmission channels",
+      "recorded inside this rust-bound",
+      "notebook.",
+      "",
+      "Place your finger in any number",
+      "on the brown rotary dial beside",
+      "this ledger and scroll clockwise",
+      "to the stop hook to ring.",
+    ].forEach((line, idx) => {
+      if (line) ctx.fillText(line, rightStartX, 274 + idx * 54);
+    });
+
+    // Subtle crimson wax seal mark bottom right.
+    ctx.save();
+    ctx.translate(rightStartX + 305, 795);
+    ctx.strokeStyle = "rgba(104, 24, 20, 0.55)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-110, -28, 220, 56);
+    ctx.fillStyle = "rgba(104, 24, 20, 0.65)";
+    ctx.font = `700 20px "Courier New", monospace`;
+    ctx.textAlign = "center";
+    ctx.fillText("LINE LOG // 26", 0, 7);
+    ctx.restore();
   };
 
   drawPages(displayFont);

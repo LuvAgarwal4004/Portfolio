@@ -398,8 +398,8 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
         if (uv) {
           const canvasX = uv.x * 1440;
           const canvasY = (1 - uv.y) * 980;
-          // Right page GitHub row sits around x > 780, y in [570..710].
-          if (canvasX > 780 && canvasY >= 570 && canvasY <= 715) {
+          // Left page GitHub row sits around x < 720, y in [570..715].
+          if (canvasX < 720 && canvasY >= 570 && canvasY <= 715) {
             window.open("https://github.com/LuvAgarwal4004", "_blank", "noopener,noreferrer");
             toast.success("Opening GitHub profile");
             return;
@@ -472,22 +472,22 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
         );
         camLookGoal.set(-1.38, 0.62, 0.42);
       } else if (activeMode === "notebook") {
-        const nbZoomDist = isPortrait ? 3.5 : 2.38;
+        const nbZoomDist = isPortrait ? 3.2 : 2.08;
         camPosGoal.set(
-          1.36 + pointerNdc.x * 0.16,
+          0.68 + pointerNdc.x * 0.16,
           nbZoomDist + pointerNdc.y * 0.12,
-          0.72
+          0.62
         );
-        camLookGoal.set(1.36 + pointerNdc.x * 0.06, 0.18, 0.14 - pointerNdc.y * 0.06);
+        camLookGoal.set(0.68 + pointerNdc.x * 0.06, 0.18, 0.14 - pointerNdc.y * 0.06);
       } else {
-        // Steep ~72 deg Top-to-Bottom Desk View: phone (left), rusty notebook parallel & readable (right), cropped lamp (top-right).
+        // Steep ~74 deg Top-to-Bottom Desk View zoomed closer so notebook contacts read clearly on load!
         const panX = isPortrait ? pointerNdc.x * 1.45 : pointerNdc.x * 0.18;
         camPosGoal.set(
           0.02 + panX,
-          5.05 * deskScaleFactor + pointerNdc.y * 0.12,
-          1.56 * deskScaleFactor
+          4.25 * deskScaleFactor + pointerNdc.y * 0.12,
+          1.28 * deskScaleFactor
         );
-        camLookGoal.set(0.06 + panX * 0.55, 0.16, 0.1);
+        camLookGoal.set(0.06 + panX * 0.55, 0.16, 0.12);
       }
 
       const camSmooth = 1 - Math.exp(-5.6 * dt);
