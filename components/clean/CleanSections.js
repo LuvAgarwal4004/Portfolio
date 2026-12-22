@@ -14,19 +14,19 @@ import {
 
 function SectionHeader({ index, eyebrow, title, hrefLabel, href }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#dfd9ce] pb-4">
-      <div>
-        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#8c2d25]">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-2.5 border-b border-[#dfd9ce] pb-3.5 sm:mb-8 sm:gap-4 sm:pb-4">
+      <div className="min-w-0">
+        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#8c2d25] sm:text-[11px]">
           {index} / {eyebrow}
         </span>
-        <h2 className="mt-1.5 font-serif text-2xl font-normal tracking-tight text-[#171614] sm:text-3xl">
+        <h2 className="mt-1.5 font-serif text-[1.45rem] font-normal tracking-tight text-[#171614] sm:text-3xl">
           {title}
         </h2>
       </div>
       {href && hrefLabel && (
         <Link
           href={href}
-          className="font-mono text-[11px] uppercase tracking-wider text-[#5a554c] underline decoration-[#cfc8ba] underline-offset-4 transition-colors hover:text-[#171614] hover:decoration-[#8c2d25]"
+          className="shrink-0 font-mono text-[11px] uppercase tracking-wider text-[#5a554c] underline decoration-[#cfc8ba] underline-offset-4 transition-colors hover:text-[#171614] hover:decoration-[#8c2d25]"
         >
           {hrefLabel} →
         </Link>
@@ -37,43 +37,43 @@ function SectionHeader({ index, eyebrow, title, hrefLabel, href }) {
 
 export function HeroSection() {
   return (
-    <section className="grid items-center gap-10 border-b border-[#dfd9ce] pb-12 lg:grid-cols-12 lg:gap-12">
-      <div className="lg:col-span-8">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-sm border border-[#dfd9ce] bg-[#fdfcf9] px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-[#5e584e]">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#8c2d25]" />
+    <section className="grid items-center gap-8 border-b border-[#dfd9ce] pb-10 lg:grid-cols-12 lg:gap-12 lg:pb-12">
+      <div className="min-w-0 lg:col-span-8">
+        <div className="mb-4 inline-flex max-w-full items-start gap-2 rounded-sm border border-[#dfd9ce] bg-[#fdfcf9] px-3 py-1.5 font-mono text-[10px] leading-relaxed uppercase tracking-wider text-[#5e584e] sm:items-center sm:py-1 sm:text-[11px] sm:tracking-widest">
+          <span className="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#8c2d25] sm:mt-0" />
           <span>{PROFILE.tagline}</span>
         </div>
 
-        <h1 className="font-serif text-4xl font-normal leading-[1.12] tracking-tight text-[#171614] sm:text-5xl">
+        <h1 className="font-serif text-[1.9rem] font-normal leading-[1.15] tracking-tight text-[#171614] sm:text-5xl sm:leading-[1.12]">
           {PROFILE.headline}
         </h1>
 
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#4f4a42] sm:text-lg">
+        <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#4f4a42] sm:mt-5 sm:text-lg">
           {PROFILE.subheadline}
         </p>
 
-        <div className="mt-7 flex flex-wrap items-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
           <Link
             href="/projects"
-            className="rounded-sm bg-[#171614] px-5 py-2.5 text-xs font-medium tracking-wide text-[#f6f3ec] transition-colors hover:bg-[#8c2d25]"
+            className="rounded-sm bg-[#171614] px-4 py-2.5 text-xs font-medium tracking-wide text-[#f6f3ec] transition-colors hover:bg-[#8c2d25] sm:px-5"
           >
             View All Projects
           </Link>
           <Link
             href="/about"
-            className="rounded-sm border border-[#cec6b7] bg-[#fdfcf9] px-5 py-2.5 text-xs font-medium tracking-wide text-[#171614] transition-colors hover:border-[#171614]"
+            className="rounded-sm border border-[#cec6b7] bg-[#fdfcf9] px-4 py-2.5 text-xs font-medium tracking-wide text-[#171614] transition-colors hover:border-[#171614] sm:px-5"
           >
             Read Background
           </Link>
           <Link
             href="/contact"
-            className="rounded-sm border border-[#cec6b7] bg-[#fdfcf9] px-5 py-2.5 text-xs font-medium tracking-wide text-[#171614] transition-colors hover:border-[#8c2d25] hover:text-[#8c2d25]"
+            className="rounded-sm border border-[#cec6b7] bg-[#fdfcf9] px-4 py-2.5 text-xs font-medium tracking-wide text-[#171614] transition-colors hover:border-[#8c2d25] hover:text-[#8c2d25] sm:px-5"
           >
             Contact Details
           </Link>
         </div>
 
-        <dl className="mt-9 grid gap-4 border-t border-[#e5dfd4] pt-6 sm:grid-cols-3">
+        <dl className="mt-7 grid grid-cols-1 gap-3.5 border-t border-[#e5dfd4] pt-5 sm:mt-9 sm:grid-cols-3 sm:gap-4 sm:pt-6">
           <div>
             <dt className="font-mono text-[10px] uppercase tracking-widest text-[#7d766a]">
               Based In
@@ -100,7 +100,7 @@ export function HeroSection() {
       </div>
 
       <div className="lg:col-span-4">
-        <div className="overflow-hidden rounded-sm border border-[#d6cfc1] bg-[#fdfcf9] p-3">
+        <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-sm border border-[#d6cfc1] bg-[#fdfcf9] p-3 lg:mx-0 lg:max-w-none">
           <div className="relative aspect-[4/4.3] w-full overflow-hidden bg-[#eae4d7]">
             <Image
               src={PROFILE.photo}
@@ -130,7 +130,7 @@ export function ProjectsSection({ showHeaderLink = false }) {
       : PROJECTS_DATA.filter((p) => p.category === filter);
 
   return (
-    <section className="py-12 border-b border-[#dfd9ce]">
+    <section className="border-b border-[#dfd9ce] py-9 sm:py-12">
       <SectionHeader
         index="02"
         eyebrow="Selected Work"
@@ -165,14 +165,14 @@ export function ProjectsSection({ showHeaderLink = false }) {
         })}
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
         {filtered.map((project) => (
           <article
             key={project.id}
-            className="flex flex-col justify-between rounded-sm border border-[#dbd4c6] bg-[#fdfcf9] p-6 transition-colors hover:border-[#9e9585]"
+            className="flex min-w-0 flex-col justify-between rounded-sm border border-[#dbd4c6] bg-[#fdfcf9] p-4 transition-colors hover:border-[#9e9585] sm:p-6"
           >
             <div>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[11px] font-medium text-[#8c2d25]">
                   PROJECT {project.code}
                 </span>
@@ -181,7 +181,7 @@ export function ProjectsSection({ showHeaderLink = false }) {
                 </span>
               </div>
 
-              <h3 className="mt-2 font-serif text-2xl font-normal text-[#171614]">
+              <h3 className="mt-2 font-serif text-xl font-normal text-[#171614] sm:text-2xl">
                 {project.name}
               </h3>
               <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#6e675c]">
@@ -240,7 +240,7 @@ export function ProjectsSection({ showHeaderLink = false }) {
 
 export function SkillsSection({ showHeaderLink = false }) {
   return (
-    <section className="py-12 border-b border-[#dfd9ce]">
+    <section className="border-b border-[#dfd9ce] py-9 sm:py-12">
       <SectionHeader
         index="03"
         eyebrow="Capabilities"
@@ -249,11 +249,11 @@ export function SkillsSection({ showHeaderLink = false }) {
         hrefLabel={showHeaderLink ? "Open Skills Page" : null}
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
         {SKILLS_DATA.map((skill) => (
           <div
             key={skill.id}
-            className="flex flex-col justify-between rounded-sm border border-[#dbd4c6] bg-[#fdfcf9] p-6"
+            className="flex min-w-0 flex-col justify-between rounded-sm border border-[#dbd4c6] bg-[#fdfcf9] p-4 sm:p-6"
           >
             <div>
               <span className="font-mono text-[11px] font-semibold tracking-widest text-[#8c2d25]">
@@ -287,7 +287,7 @@ export function SkillsSection({ showHeaderLink = false }) {
 
 export function AboutSection({ showHeaderLink = false }) {
   return (
-    <section className="py-12 border-b border-[#dfd9ce]">
+    <section className="border-b border-[#dfd9ce] py-9 sm:py-12">
       <SectionHeader
         index="01"
         eyebrow="Behind The Screen"
@@ -296,8 +296,8 @@ export function AboutSection({ showHeaderLink = false }) {
         hrefLabel={showHeaderLink ? "Open Full Bio Page" : null}
       />
 
-      <div className="grid gap-8 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-8">
+      <div className="grid gap-6 sm:gap-8 lg:grid-cols-12">
+        <div className="min-w-0 space-y-4 lg:col-span-8">
           {PROFILE.paragraphs.map((para, idx) => (
             <p key={idx} className="text-[15px] leading-relaxed text-[#2f2c27]">
               {para}
@@ -305,7 +305,7 @@ export function AboutSection({ showHeaderLink = false }) {
           ))}
         </div>
 
-        <aside className="rounded-sm border border-[#dbd4c6] bg-[#fdfcf9] p-6 lg:col-span-4">
+        <aside className="min-w-0 rounded-sm border border-[#dbd4c6] bg-[#fdfcf9] p-4 sm:p-6 lg:col-span-4">
           <span className="font-mono text-[10px] uppercase tracking-widest text-[#8c2d25]">
             Quick Profile
           </span>
@@ -345,7 +345,7 @@ export function ExperienceSection({ showHeaderLink = false }) {
   const [openId, setOpenId] = useState("building");
 
   return (
-    <section className="py-12 border-b border-[#dfd9ce]">
+    <section className="border-b border-[#dfd9ce] py-9 sm:py-12">
       <SectionHeader
         index="04"
         eyebrow="Field Notes"
@@ -360,16 +360,16 @@ export function ExperienceSection({ showHeaderLink = false }) {
           return (
             <div
               key={item.id}
-              className="rounded-sm border border-[#dbd4c6] bg-[#fdfcf9] p-5 transition-colors hover:border-[#b3aa99]"
+              className="rounded-sm border border-[#dbd4c6] bg-[#fdfcf9] p-4 transition-colors hover:border-[#b3aa99] sm:p-5"
             >
               <button
                 type="button"
                 onClick={() => setOpenId(isOpen ? "" : item.id)}
-                className="flex w-full cursor-pointer items-start justify-between gap-4 text-left"
+                className="flex w-full cursor-pointer items-start justify-between gap-3 text-left sm:gap-4"
                 aria-expanded={isOpen}
               >
-                <div>
-                  <div className="flex items-center gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="font-mono text-[11px] font-semibold text-[#8c2d25]">
                       ENTRY {item.code}
                     </span>
@@ -377,9 +377,9 @@ export function ExperienceSection({ showHeaderLink = false }) {
                       {item.subtitle}
                     </span>
                   </div>
-                  <h3 className="mt-1 font-serif text-xl text-[#171614]">{item.era}</h3>
+                  <h3 className="mt-1 font-serif text-lg text-[#171614] sm:text-xl">{item.era}</h3>
                 </div>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[#5a554c]">
+                <span className="shrink-0 font-mono text-[11px] uppercase tracking-wider text-[#5a554c]">
                   {isOpen ? "Hide [-]" : "Details [+]"}
                 </span>
               </button>
@@ -427,7 +427,7 @@ export function ContactSection({ showHeaderLink = false }) {
   };
 
   return (
-    <section className="py-12">
+    <section className="py-9 sm:py-12">
       <SectionHeader
         index="05"
         eyebrow="Direct Channels"
@@ -436,12 +436,12 @@ export function ContactSection({ showHeaderLink = false }) {
         hrefLabel={showHeaderLink ? "Open Contact Page" : null}
       />
 
-      <div className="grid gap-8 lg:grid-cols-12">
-        <div className="rounded-sm border border-[#dbd4c6] bg-[#fdfcf9] p-6 lg:col-span-5">
+      <div className="grid gap-6 sm:gap-8 lg:grid-cols-12">
+        <div className="min-w-0 rounded-sm border border-[#dbd4c6] bg-[#fdfcf9] p-4 sm:p-6 lg:col-span-5">
           <span className="font-mono text-[10px] uppercase tracking-widest text-[#8c2d25]">
             Open For Work &amp; Collaboration
           </span>
-          <h3 className="mt-2 font-serif text-2xl font-normal text-[#171614]">
+          <h3 className="mt-2 font-serif text-xl font-normal text-[#171614] sm:text-2xl">
             Let&apos;s build something meaningful.
           </h3>
           <p className="mt-3 text-sm leading-relaxed text-[#4f4a42]">
@@ -451,11 +451,11 @@ export function ContactSection({ showHeaderLink = false }) {
           </p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:col-span-7">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:col-span-7">
           {CONTACT_DATA.map((entry) => (
             <div
               key={entry.key}
-              className="flex flex-col justify-between rounded-sm border border-[#dbd4c6] bg-[#fdfcf9] p-5"
+              className="flex min-w-0 flex-col justify-between rounded-sm border border-[#dbd4c6] bg-[#fdfcf9] p-4 sm:p-5"
             >
               <div>
                 <span className="font-mono text-[10px] uppercase tracking-widest text-[#7d766a]">
@@ -466,7 +466,7 @@ export function ContactSection({ showHeaderLink = false }) {
                 </p>
               </div>
 
-              <div className="mt-4 flex items-center gap-3">
+              <div className="mt-4 flex flex-wrap items-center gap-3">
                 {entry.href ? (
                   <a
                     href={entry.href}

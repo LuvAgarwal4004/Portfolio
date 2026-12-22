@@ -45,18 +45,18 @@ const DynamicContactView = dynamic(
 );
 
 export function HomeModeRouter() {
-  const { isImmersive } = usePortfolioMode();
-  return isImmersive ? <DynamicHomeHorrorView /> : <CleanHomeView />;
+  const { isImmersive, isMobile } = usePortfolioMode();
+  return !isMobile && isImmersive ? <DynamicHomeHorrorView /> : <CleanHomeView />;
 }
 
 export function AboutModeRouter() {
-  const { isImmersive } = usePortfolioMode();
-  return isImmersive ? <DynamicAboutView /> : <CleanAboutView />;
+  const { isImmersive, isMobile } = usePortfolioMode();
+  return !isMobile && isImmersive ? <DynamicAboutView /> : <CleanAboutView />;
 }
 
 export function ProjectsModeRouter({ displayFontFamily }) {
-  const { isImmersive } = usePortfolioMode();
-  return isImmersive ? (
+  const { isImmersive, isMobile } = usePortfolioMode();
+  return !isMobile && isImmersive ? (
     <DynamicProjectsView displayFontFamily={displayFontFamily} />
   ) : (
     <CleanProjectsView />
@@ -64,8 +64,8 @@ export function ProjectsModeRouter({ displayFontFamily }) {
 }
 
 export function SkillsModeRouter({ displayFontFamily, bodyFontFamily }) {
-  const { isImmersive } = usePortfolioMode();
-  return isImmersive ? (
+  const { isImmersive, isMobile } = usePortfolioMode();
+  return !isMobile && isImmersive ? (
     <DynamicSkillsView
       displayFontFamily={displayFontFamily}
       bodyFontFamily={bodyFontFamily}
@@ -76,13 +76,13 @@ export function SkillsModeRouter({ displayFontFamily, bodyFontFamily }) {
 }
 
 export function ExperienceModeRouter() {
-  const { isImmersive } = usePortfolioMode();
-  return isImmersive ? <DynamicExperienceView /> : <CleanExperienceView />;
+  const { isImmersive, isMobile } = usePortfolioMode();
+  return !isMobile && isImmersive ? <DynamicExperienceView /> : <CleanExperienceView />;
 }
 
 export function ContactModeRouter({ displayFontFamily }) {
-  const { isImmersive } = usePortfolioMode();
-  return isImmersive ? (
+  const { isImmersive, isMobile } = usePortfolioMode();
+  return !isMobile && isImmersive ? (
     <DynamicContactView displayFontFamily={displayFontFamily} />
   ) : (
     <CleanContactView />

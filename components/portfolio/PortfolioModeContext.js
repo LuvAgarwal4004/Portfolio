@@ -1,27 +1,65 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+
+const MOBILE_MEDIA_QUERY =
+  "(max-width: 767px), (hover: none) and (pointer: coarse) and (max-width: 1023px)";
 
 const PortfolioModeContext = createContext({
   mode: "standard",
   isImmersive: false,
+  isMobile: false,
   toggleMode: () => {},
   setMode: () => {},
 });
 
 export function PortfolioModeProvider({ children }) {
-  // Always initializes in lightweight standard mode so low-end devices & hurried visitors load fast.
-  const [mode, setMode] = useState("standard");
+  // Always initializes in lightweight standard mode so low-end devices & mobile load fast.
+  const [rawMode, setRawMode] = useState("standard");
+  const [isMobile, setIsMobile] = useState(false);
 
-  const toggleMode = () => {
-    setMode((prev) => (prev === "standard" ? "immersive" : "standard"));
-  };
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_MEDIA_QUERY);
+    const syncViewport = () => {
+      const mobile = mq.matches || window.innerWidth < 768;
+      setIsMobile(mobile);
+      if (mobile) {
+        setRawMode("standard");
+      }
+    };
+
+    syncViewport();
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", syncViewport);
+      return () => mq.removeEventListener("change", syncViewport);
+    }
+    mq.addListener(syncViewport);
+    return () => mq.removeListener(syncViewport);
+  }, []);
+
+  const setMode = useCallback(
+    (next) => {
+      setRawMode((prev) => {
+        const resolved = typeof next === "function" ? next(prev) : next;
+        return isMobile ? "standard" : resolved;
+      });
+    },
+    [isMobile]
+  );
+
+  const toggleMode = useCallback(() => {
+    if (isMobile) return;
+    setRawMode((prev) => (prev === "standard" ? "immersive" : "standard"));
+  }, [isMobile]);
+
+  const effectiveMode = isMobile ? "standard" : rawMode;
 
   return (
     <PortfolioModeContext.Provider
       value={{
-        mode,
-        isImmersive: mode === "immersive",
+        mode: effectiveMode,
+        isImmersive: effectiveMode === "immersive",
+        isMobile,
         toggleMode,
         setMode,
       }}
@@ -36,7 +74,11 @@ export function usePortfolioMode() {
 }
 
 export function PortfolioModeSwitch({ variant = "clean" }) {
-  const { isImmersive, toggleMode } = usePortfolioMode();
+  const { isImmersive, isMobile, toggleMode } = usePortfolioMode();
+
+  if (isMobile) {
+    return null;
+  }
 
   if (variant === "immersive") {
     return (
@@ -93,11 +135,9 @@ export function PortfolioModeSwitch({ variant = "clean" }) {
           .mode-alt {
             color: rgba(226, 204, 166, 0.78);
           }
-          @media (max-width: 720px) {
+          @media (max-width: 767px) {
             .mode-switch-3d {
-              padding: 4px 8px;
-              font-size: 7px;
-              letter-spacing: 0.9px;
+              display: none !important;
             }
           }
         `}</style>
@@ -111,7 +151,7 @@ export function PortfolioModeSwitch({ variant = "clean" }) {
       role="switch"
       aria-checked={isImmersive}
       onClick={toggleMode}
-      className="group inline-flex items-center gap-2 rounded-full border border-[#d4cdc0] bg-[#fbf9f4] px-3 py-1.5 text-[11px] font-medium tracking-wide text-[#24221f] shadow-xs transition-colors hover:border-[#8c2d25] hover:bg-white cursor-pointer"
+      className="hidden md:inline-flex group items-center gap-2 rounded-full border border-[#d4cdc0] bg-[#fbf9f4] px-3 py-1.5 text-[11px] font-medium tracking-wide text-[#24221f] shadow-xs transition-colors hover:border-[#8c2d25] hover:bg-white cursor-pointer"
       title="Switch to interactive 3D animated experience"
     >
       <span className="inline-block h-2 w-2 rounded-full bg-[#2e7d4f]" aria-hidden="true" />

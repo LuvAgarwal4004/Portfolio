@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import * as THREE from "three";
 import { PortfolioModeSwitch } from "@/components/portfolio/PortfolioModeContext";
@@ -616,167 +617,213 @@ function makeTarotBackTextures(maxAniso = 4) {
 
   const rand = seededRand(7719);
 
-  // Dark obsidian-chrome enamel card back base.
-  const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, h * 0.62);
-  bg.addColorStop(0, "#242730");
-  bg.addColorStop(0.55, "#171920");
-  bg.addColorStop(1, "#0d0e13");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
+  const paintBack = (logoImg = null) => {
+    // Dark obsidian-chrome enamel card back base.
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, h * 0.62);
+    bg.addColorStop(0, "#242730");
+    bg.addColorStop(0.55, "#171920");
+    bg.addColorStop(1, "#0d0e13");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
 
-  bCtx.fillStyle = "#767676";
-  bCtx.fillRect(0, 0, w, h);
+    bCtx.fillStyle = "#767676";
+    bCtx.fillRect(0, 0, w, h);
 
-  rCtx.fillStyle = "#b8b8b8";
-  rCtx.fillRect(0, 0, w, h);
+    rCtx.fillStyle = "#b8b8b8";
+    rCtx.fillRect(0, 0, w, h);
 
-  mCtx.fillStyle = "#202020";
-  mCtx.fillRect(0, 0, w, h);
+    mCtx.fillStyle = "#202020";
+    mCtx.fillRect(0, 0, w, h);
 
-  // Subtle smoked metallic cross-hatch engraving inside back field.
-  ctx.save();
-  roundRectPath(ctx, 84, 84, w - 168, h - 168, 22);
-  ctx.clip();
-  ctx.strokeStyle = "rgba(162, 168, 180, 0.08)";
-  ctx.lineWidth = 1.2;
-  for (let d = -h; d < w + h; d += 34) {
-    ctx.beginPath();
-    ctx.moveTo(d, 0);
-    ctx.lineTo(d + h, h);
-    ctx.moveTo(d + h, 0);
-    ctx.lineTo(d, h);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  const silverChrome = makeChromeGrad(ctx, 60, 60, w - 60, h - 60, false);
-  const antiqueGoldChrome = makeChromeGrad(ctx, 140, 180, w - 140, h - 180, true);
-
-  // Nested dull-chromic borders.
-  const drawFrame = (tCtx, cOuter, cInner, lw1, lw2) => {
-    tCtx.strokeStyle = cOuter;
-    tCtx.lineWidth = lw1;
-    roundRectPath(tCtx, 46, 46, w - 92, h - 92, 34);
-    tCtx.stroke();
-
-    tCtx.strokeStyle = cInner;
-    tCtx.lineWidth = lw2;
-    roundRectPath(tCtx, 74, 74, w - 148, h - 148, 24);
-    tCtx.stroke();
-
-    tCtx.strokeStyle = cOuter;
-    tCtx.lineWidth = 2.2;
-    roundRectPath(tCtx, 102, 102, w - 204, h - 204, 16);
-    tCtx.stroke();
-  };
-  drawFrame(ctx, silverChrome, antiqueGoldChrome, 5, 3);
-  drawFrame(mCtx, "#ececec", "#e2e2e2", 5.5, 3.5);
-  drawFrame(bCtx, "#e6e6e6", "#d8d8d8", 5, 3);
-  drawFrame(rCtx, "#555555", "#606060", 5.5, 3.5);
-
-  drawRoyalCorners(ctx, mCtx, bCtx, 114, 114, w - 228, h - 228, silverChrome);
-
-  // Symmetric top and bottom royal crowns (reversible tarot back).
-  drawCrownCrest(ctx, mCtx, bCtx, w * 0.5, 255, 1.35, antiqueGoldChrome);
-  ctx.save();
-  ctx.translate(w * 0.5, h - 255);
-  ctx.rotate(Math.PI);
-  ctx.translate(-w * 0.5, -(h - 255));
-  drawCrownCrest(ctx, null, null, w * 0.5, h - 255, 1.35, antiqueGoldChrome);
-  ctx.restore();
-
-  // Mirror top/bottom crown metallic & bump stamps cleanly.
-  mCtx.save();
-  mCtx.translate(w * 0.5, h - 255);
-  mCtx.rotate(Math.PI);
-  mCtx.translate(-w * 0.5, -(h - 255));
-  drawCrownCrest(mCtx, null, null, w * 0.5, h - 255, 1.35, "#ececec");
-  mCtx.restore();
-
-  bCtx.save();
-  bCtx.translate(w * 0.5, h - 255);
-  bCtx.rotate(Math.PI);
-  bCtx.translate(-w * 0.5, -(h - 255));
-  drawCrownCrest(bCtx, null, null, w * 0.5, h - 255, 1.35, "#e6e6e6");
-  bCtx.restore();
-
-  // Central Haunted Royal Compass Star / Esoteric Mandala.
-  const drawMandala = (tCtx, cMain, cAccent, cSoft) => {
-    tCtx.save();
-    tCtx.translate(w * 0.5, h * 0.5);
-
-    for (const r of [310, 265, 185, 108]) {
-      tCtx.strokeStyle = r === 265 || r === 108 ? cAccent : cMain;
-      tCtx.lineWidth = r === 310 ? 4 : 2.4;
-      tCtx.beginPath();
-      tCtx.arc(0, 0, r, 0, Math.PI * 2);
-      tCtx.stroke();
+    // Subtle smoked metallic cross-hatch engraving inside back field.
+    ctx.save();
+    roundRectPath(ctx, 84, 84, w - 168, h - 168, 22);
+    ctx.clip();
+    ctx.strokeStyle = "rgba(162, 168, 180, 0.08)";
+    ctx.lineWidth = 1.2;
+    for (let d = -h; d < w + h; d += 34) {
+      ctx.beginPath();
+      ctx.moveTo(d, 0);
+      ctx.lineTo(d + h, h);
+      ctx.moveTo(d + h, 0);
+      ctx.lineTo(d, h);
+      ctx.stroke();
     }
+    ctx.restore();
 
-    // 16-ray compass star.
-    for (let i = 0; i < 16; i++) {
-      const ang = (i / 16) * Math.PI * 2;
-      const major = i % 2 === 0;
-      const outer = major ? 305 : 225;
-      tCtx.strokeStyle = major ? cMain : cAccent;
-      tCtx.lineWidth = major ? 3.2 : 1.8;
-      tCtx.beginPath();
-      tCtx.moveTo(Math.cos(ang) * 44, Math.sin(ang) * 44);
-      tCtx.lineTo(Math.cos(ang) * outer, Math.sin(ang) * outer);
+    const silverChrome = makeChromeGrad(ctx, 60, 60, w - 60, h - 60, false);
+    const antiqueGoldChrome = makeChromeGrad(ctx, 140, 180, w - 140, h - 180, true);
+
+    // Nested dull-chromic borders.
+    const drawFrame = (tCtx, cOuter, cInner, lw1, lw2) => {
+      tCtx.strokeStyle = cOuter;
+      tCtx.lineWidth = lw1;
+      roundRectPath(tCtx, 46, 46, w - 92, h - 92, 34);
       tCtx.stroke();
-    }
 
-    // Interlocking royal diamond lattice.
-    for (const rot of [0, Math.PI / 4]) {
+      tCtx.strokeStyle = cInner;
+      tCtx.lineWidth = lw2;
+      roundRectPath(tCtx, 74, 74, w - 148, h - 148, 24);
+      tCtx.stroke();
+
+      tCtx.strokeStyle = cOuter;
+      tCtx.lineWidth = 2.2;
+      roundRectPath(tCtx, 102, 102, w - 204, h - 204, 16);
+      tCtx.stroke();
+    };
+    drawFrame(ctx, silverChrome, antiqueGoldChrome, 5, 3);
+    drawFrame(mCtx, "#ececec", "#e2e2e2", 5.5, 3.5);
+    drawFrame(bCtx, "#e6e6e6", "#d8d8d8", 5, 3);
+    drawFrame(rCtx, "#555555", "#606060", 5.5, 3.5);
+
+    drawRoyalCorners(ctx, mCtx, bCtx, 114, 114, w - 228, h - 228, silverChrome);
+
+    // Symmetric top and bottom royal crowns (reversible tarot back).
+    drawCrownCrest(ctx, mCtx, bCtx, w * 0.5, 255, 1.35, antiqueGoldChrome);
+    ctx.save();
+    ctx.translate(w * 0.5, h - 255);
+    ctx.rotate(Math.PI);
+    ctx.translate(-w * 0.5, -(h - 255));
+    drawCrownCrest(ctx, null, null, w * 0.5, h - 255, 1.35, antiqueGoldChrome);
+    ctx.restore();
+
+    mCtx.save();
+    mCtx.translate(w * 0.5, h - 255);
+    mCtx.rotate(Math.PI);
+    mCtx.translate(-w * 0.5, -(h - 255));
+    drawCrownCrest(mCtx, null, null, w * 0.5, h - 255, 1.35, "#ececec");
+    mCtx.restore();
+
+    bCtx.save();
+    bCtx.translate(w * 0.5, h - 255);
+    bCtx.rotate(Math.PI);
+    bCtx.translate(-w * 0.5, -(h - 255));
+    drawCrownCrest(bCtx, null, null, w * 0.5, h - 255, 1.35, "#e6e6e6");
+    bCtx.restore();
+
+    // Central Haunted Royal Compass Star & Obsidian Logo Medallion.
+    const drawMandala = (tCtx, cMain, cAccent, cSoft, medFill, medInnerFill) => {
       tCtx.save();
-      tCtx.rotate(rot);
-      tCtx.strokeStyle = cSoft;
-      tCtx.lineWidth = 2.6;
-      tCtx.strokeRect(-142, -142, 284, 284);
+      tCtx.translate(w * 0.5, h * 0.5);
+
+      for (const r of [316, 272]) {
+        tCtx.strokeStyle = r === 272 ? cAccent : cMain;
+        tCtx.lineWidth = r === 316 ? 4 : 2.6;
+        tCtx.beginPath();
+        tCtx.arc(0, 0, r, 0, Math.PI * 2);
+        tCtx.stroke();
+      }
+
+      // 16-ray outer compass star framing the central medallion.
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2;
+        const major = i % 2 === 0;
+        const outer = major ? 310 : 246;
+        tCtx.strokeStyle = major ? cMain : cAccent;
+        tCtx.lineWidth = major ? 3.2 : 1.8;
+        tCtx.beginPath();
+        tCtx.moveTo(Math.cos(ang) * 184, Math.sin(ang) * 184);
+        tCtx.lineTo(Math.cos(ang) * outer, Math.sin(ang) * outer);
+        tCtx.stroke();
+      }
+
+      // Interlocking royal diamond lattice outside medallion.
+      for (const rot of [0, Math.PI / 4]) {
+        tCtx.save();
+        tCtx.rotate(rot);
+        tCtx.strokeStyle = cSoft;
+        tCtx.lineWidth = 2.6;
+        tCtx.strokeRect(-182, -182, 364, 364);
+        tCtx.restore();
+      }
+
+      // Vertical spine filigree lines.
+      tCtx.strokeStyle = cAccent;
+      tCtx.lineWidth = 2.5;
+      tCtx.beginPath();
+      tCtx.moveTo(0, -324);
+      tCtx.lineTo(0, -520);
+      tCtx.moveTo(0, 324);
+      tCtx.lineTo(0, 520);
+      tCtx.stroke();
+
+      // Solid obsidian-enamel centerpiece disc so the crest reads cleanly.
+      tCtx.fillStyle = medFill;
+      tCtx.beginPath();
+      tCtx.arc(0, 0, 184, 0, Math.PI * 2);
+      tCtx.fill();
+
+      tCtx.fillStyle = medInnerFill;
+      tCtx.beginPath();
+      tCtx.arc(0, 0, 168, 0, Math.PI * 2);
+      tCtx.fill();
+
+      for (const [r, lw, col] of [
+        [184, 4.5, cMain],
+        [168, 2.4, cAccent],
+      ]) {
+        tCtx.strokeStyle = col;
+        tCtx.lineWidth = lw;
+        tCtx.beginPath();
+        tCtx.arc(0, 0, r, 0, Math.PI * 2);
+        tCtx.stroke();
+      }
+
       tCtx.restore();
+    };
+
+    const medGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 16, w * 0.5, h * 0.5, 184);
+    medGrad.addColorStop(0, "#1c1f27");
+    medGrad.addColorStop(0.75, "#111319");
+    medGrad.addColorStop(1, "#090a0e");
+    drawMandala(ctx, silverChrome, antiqueGoldChrome, "rgba(188, 194, 204, 0.52)", "#0b0c10", medGrad);
+    drawMandala(mCtx, "#ececec", "#e2e2e2", "#b8b8b8", "#1c1c1c", "#181818");
+    drawMandala(bCtx, "#e6e6e6", "#d8d8d8", "#c2c2c2", "#727272", "#6e6e6e");
+    drawMandala(rCtx, "#545454", "#626262", "#787878", "#b2b2b2", "#bcbcbc");
+
+    // Stamp user's gothic chrome crest cleanly into the central medallion (diffuse, bump, roughness, metalness).
+    if (logoImg && logoImg.naturalWidth > 0) {
+      const logoSize = 258;
+      const lx = w * 0.5 - logoSize * 0.5;
+      const ly = h * 0.5 - logoSize * 0.5;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.88)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
+      ctx.drawImage(logoImg, lx, ly, logoSize, logoSize);
+      ctx.restore();
+
+      const stampSilhouette = (targetCtx, tintHex) => {
+        const sc = document.createElement("canvas");
+        sc.width = logoSize;
+        sc.height = logoSize;
+        const sctx = sc.getContext("2d");
+        sctx.drawImage(logoImg, 0, 0, logoSize, logoSize);
+        sctx.globalCompositeOperation = "source-in";
+        sctx.fillStyle = tintHex;
+        sctx.fillRect(0, 0, logoSize, logoSize);
+        targetCtx.drawImage(sc, lx, ly);
+      };
+
+      stampSilhouette(mCtx, "#f0f0f0");
+      stampSilhouette(bCtx, "#eaeaea");
+      stampSilhouette(rCtx, "#4c4c4c");
     }
 
-    // Central occult eye crest.
-    tCtx.strokeStyle = cAccent;
-    tCtx.lineWidth = 4;
-    tCtx.beginPath();
-    tCtx.moveTo(-64, 0);
-    tCtx.quadraticCurveTo(0, -48, 64, 0);
-    tCtx.quadraticCurveTo(0, 48, -64, 0);
-    tCtx.stroke();
-
-    tCtx.fillStyle = cMain;
-    tCtx.beginPath();
-    tCtx.arc(0, 0, 17, 0, Math.PI * 2);
-    tCtx.fill();
-
-    // Vertical spine filigree lines.
-    tCtx.strokeStyle = cAccent;
-    tCtx.lineWidth = 2.5;
-    tCtx.beginPath();
-    tCtx.moveTo(0, -320);
-    tCtx.lineTo(0, -520);
-    tCtx.moveTo(0, 320);
-    tCtx.lineTo(0, 520);
-    tCtx.stroke();
-
-    tCtx.restore();
+    // Fine tarnished patina & micro-scratches so chrome reads antique, not plastic.
+    const rSeed = seededRand(7719);
+    for (let i = 0; i < 480; i++) {
+      const px = rSeed() * w;
+      const py = rSeed() * h;
+      ctx.fillStyle = `rgba(10, 11, 14, ${0.06 + rSeed() * 0.16})`;
+      ctx.fillRect(px, py, 2 + rSeed() * 5, 1 + rSeed() * 3);
+      rCtx.fillStyle = `rgba(210, 210, 210, ${0.18 + rSeed() * 0.2})`;
+      rCtx.fillRect(px, py, 3 + rSeed() * 5, 2 + rSeed() * 3);
+    }
   };
 
-  drawMandala(ctx, silverChrome, antiqueGoldChrome, "rgba(188, 194, 204, 0.52)");
-  drawMandala(mCtx, "#ececec", "#e2e2e2", "#b8b8b8");
-  drawMandala(bCtx, "#e6e6e6", "#d8d8d8", "#c2c2c2");
-  drawMandala(rCtx, "#545454", "#626262", "#787878");
-
-  // Fine tarnished patina & micro-scratches so chrome reads antique, not plastic.
-  for (let i = 0; i < 480; i++) {
-    const px = rand() * w;
-    const py = rand() * h;
-    ctx.fillStyle = `rgba(10, 11, 14, ${0.06 + rand() * 0.16})`;
-    ctx.fillRect(px, py, 2 + rand() * 5, 1 + rand() * 3);
-    rCtx.fillStyle = `rgba(210, 210, 210, ${0.18 + rand() * 0.2})`;
-    rCtx.fillRect(px, py, 3 + rand() * 5, 2 + rand() * 3);
-  }
+  paintBack(null);
 
   const map = new THREE.CanvasTexture(cCanvas);
   const bumpMap = new THREE.CanvasTexture(bCanvas);
@@ -786,7 +833,19 @@ function makeTarotBackTextures(maxAniso = 4) {
   [map, bumpMap, roughnessMap, metalnessMap].forEach((t) => {
     t.anisotropy = maxAniso;
   });
-  return { map, bumpMap, roughnessMap, metalnessMap };
+  return {
+    map,
+    bumpMap,
+    roughnessMap,
+    metalnessMap,
+    applyLogo(logoImg) {
+      paintBack(logoImg);
+      map.needsUpdate = true;
+      bumpMap.needsUpdate = true;
+      roughnessMap.needsUpdate = true;
+      metalnessMap.needsUpdate = true;
+    },
+  };
 }
 
 function makeTarotFrontTextures(skill, displayFont, bodyFont, maxAniso = 4) {
@@ -1438,6 +1497,14 @@ export default function SkillsView({
     });
 
     const backTextures = makeTarotBackTextures(maxAniso);
+    const backLogo = new window.Image();
+    backLogo.onload = () => {
+      if (!disposed) {
+        backTextures.applyLogo(backLogo);
+      }
+    };
+    backLogo.src = "/logo-chrome.png";
+
     const backMat = new THREE.MeshStandardMaterial({
       map: backTextures.map,
       bumpMap: backTextures.bumpMap,
@@ -2129,7 +2196,15 @@ export default function SkillsView({
 
       <header className="skills-hud-top">
         <Link href="/" className="brand-mark">
-          <span className="brand-symbol">L.</span>
+          <span className="brand-symbol">
+            <Image
+              src="/logo-chrome.png"
+              alt="Luv Agarwal Crest"
+              width={26}
+              height={26}
+              className="brand-logo-img"
+            />
+          </span>
           <span className="brand-stack">
             <span className="brand-name">THE UNKNOWN ROOM</span>
             <span className="brand-sub">← RETURN TO WALL</span>
@@ -2311,9 +2386,14 @@ export default function SkillsView({
           height: 34px;
           display: grid;
           place-items: center;
+          padding: 4px;
           border: 1px solid rgba(220, 198, 160, 0.5);
           background: rgba(12, 10, 9, 0.74);
-          font: 16px Georgia, serif;
+        }
+        .brand-symbol :global(.brand-logo-img) {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
         }
         .brand-stack {
           display: flex;

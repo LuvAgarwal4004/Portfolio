@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import * as THREE from "three";
 import { PortfolioModeSwitch } from "@/components/portfolio/PortfolioModeContext";
@@ -1653,7 +1654,15 @@ export default function Home() {
 
       <header className="scene-header">
         <div className="brand-mark">
-          <span className="brand-symbol">L.</span>
+          <span className="brand-symbol">
+            <Image
+              src="/logo-chrome.png"
+              alt="Luv Agarwal Crest"
+              width={28}
+              height={28}
+              className="brand-logo-img"
+            />
+          </span>
           <span className="brand-name">THE UNKNOWN ROOM</span>
         </div>
         <div className="header-status">
@@ -1716,8 +1725,11 @@ export default function Home() {
         }
         .brand-mark { display: flex; gap: 11px; align-items: center; color: #d9c9ad; }
         .brand-symbol {
-          width: 35px; height: 35px; display: grid; place-items: center;
-          border: 1px solid rgba(220,198,160,.52); font: 16px Georgia,serif;
+          width: 35px; height: 35px; display: grid; place-items: center; padding: 4px;
+          border: 1px solid rgba(220,198,160,.52); background: rgba(12,10,9,.72);
+        }
+        .brand-symbol :global(.brand-logo-img) {
+          width: 100%; height: 100%; object-fit: contain;
         }
         .brand-name { font: 9px monospace; letter-spacing: 2px; }
         .header-status {

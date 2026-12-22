@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import * as THREE from "three";
 import toast from "react-hot-toast";
@@ -578,7 +579,8 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
       deskTex.map.dispose();
       deskTex.bumpMap.dispose();
       deskTex.roughnessMap.dispose();
-      phone.dialPlateTex.map.dispose();
+      phone.dialPlateTex.dispose();
+      phone.hubCrestTex.dispose();
       phone.bakeliteTex.map.dispose();
       phone.bakeliteTex.roughnessMap.dispose();
       notebook.pagesTex.map.dispose();
@@ -611,7 +613,15 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
 
       <header className="contact-hud-top">
         <Link href="/" className="brand-mark">
-          <span className="brand-symbol">L.</span>
+          <span className="brand-symbol">
+            <Image
+              src="/logo-chrome.png"
+              alt="Luv Agarwal Crest"
+              width={26}
+              height={26}
+              className="brand-logo-img"
+            />
+          </span>
           <span className="brand-stack">
             <span className="brand-name">THE UNKNOWN ROOM</span>
             <span className="brand-sub">← RETURN TO WALL</span>
@@ -828,9 +838,14 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
           height: 34px;
           display: grid;
           place-items: center;
+          padding: 4px;
           border: 1px solid rgba(226, 198, 152, 0.6);
           background: rgba(20, 14, 10, 0.78);
-          font: 16px Georgia, serif;
+        }
+        .brand-symbol :global(.brand-logo-img) {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
         }
         .brand-stack {
           display: flex;

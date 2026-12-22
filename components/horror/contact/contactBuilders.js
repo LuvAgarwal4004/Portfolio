@@ -276,8 +276,11 @@ export function makeDialScrollPlateTexture(displayFont, maxAniso = 4) {
   const c = document.createElement("canvas");
   c.width = s;
   c.height = s;
+  let currentFont = displayFont;
+  let loadedLogo = null;
+  let disposed = false;
 
-  const paint = (fontFam) => {
+  const paint = (fontFam, logoImg = loadedLogo) => {
     const ctx = c.getContext("2d");
     const cx = s * 0.5;
     const cy = s * 0.5;
@@ -329,28 +332,97 @@ export function makeDialScrollPlateTexture(displayFont, maxAniso = 4) {
       ctx.fillText(digit, hx, hy + 2);
     });
 
+    if (logoImg && logoImg.naturalWidth > 0) {
+      const ls = 132;
+      ctx.drawImage(logoImg, cx - ls * 0.5, cy - ls * 0.68, ls, ls);
+    }
+
     ctx.textBaseline = "alphabetic";
     ctx.textAlign = "center";
-    ctx.fillStyle = "#3f2814";
-    ctx.font = `700 28px ${fontFam}, Georgia, serif`;
-    ctx.fillText("L. A.", cx, cy - 12);
     ctx.fillStyle = "#5c4022";
     ctx.font = `600 16px Georgia, serif`;
-    ctx.fillText("EXCHANGE", cx, cy + 16);
+    ctx.fillText("EXCHANGE", cx, cy + 48);
     ctx.font = `600 13px Georgia, serif`;
-    ctx.fillText("SCROLL CLOCKWISE", cx, cy + 40);
+    ctx.fillText("SCROLL CLOCKWISE", cx, cy + 72);
   };
 
-  paint(displayFont);
+  paint(displayFont, null);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = maxAniso;
+
+  const img = new window.Image();
+  img.onload = () => {
+    if (disposed) return;
+    loadedLogo = img;
+    paint(currentFont, loadedLogo);
+    tex.needsUpdate = true;
+  };
+  img.src = "/logo.png";
+
   return {
     map: tex,
     redraw(nextFont) {
-      paint(nextFont);
+      currentFont = nextFont;
+      paint(nextFont, loadedLogo);
       tex.needsUpdate = true;
+    },
+    dispose() {
+      disposed = true;
+      tex.dispose();
+    },
+  };
+}
+
+function makeDialCenterCrestTexture(maxAniso = 4) {
+  const s = 384;
+  const c = document.createElement("canvas");
+  c.width = s;
+  c.height = s;
+  const cx = s * 0.5;
+  const cy = s * 0.5;
+  let disposed = false;
+
+  const paintCenter = (logoImg = null) => {
+    const ctx = c.getContext("2d");
+    const grad = ctx.createRadialGradient(cx, cy, 12, cx, cy, s * 0.5);
+    grad.addColorStop(0, "#f5edd8");
+    grad.addColorStop(0.75, "#e6d7b4");
+    grad.addColorStop(1, "#c9b388");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, s, s);
+
+    ctx.strokeStyle = "rgba(68, 46, 24, 0.55)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, s * 0.44, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (logoImg && logoImg.naturalWidth > 0) {
+      const ls = Math.round(s * 0.62);
+      ctx.drawImage(logoImg, cx - ls * 0.5, cy - ls * 0.5, ls, ls);
+    }
+  };
+
+  paintCenter(null);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
+
+  const img = new window.Image();
+  img.onload = () => {
+    if (disposed) return;
+    paintCenter(img);
+    tex.needsUpdate = true;
+  };
+  img.src = "/logo.png";
+
+  return {
+    map: tex,
+    dispose() {
+      disposed = true;
+      tex.dispose();
     },
   };
 }
@@ -635,6 +707,18 @@ export function buildRoyalRotaryTelephone(displayFont, maxAniso = 4) {
   hubRing.position.z = 0.024;
   fingerWheelGroup.add(hubRing);
 
+  const hubCrestTex = makeDialCenterCrestTexture(maxAniso);
+  const hubCrestMesh = new THREE.Mesh(
+    new THREE.CircleGeometry(0.142, 32),
+    new THREE.MeshStandardMaterial({
+      map: hubCrestTex.map,
+      roughness: 0.42,
+      metalness: 0.06,
+    })
+  );
+  hubCrestMesh.position.z = 0.032;
+  fingerWheelGroup.add(hubCrestMesh);
+
   // 10 Polished Brass Eyelet Collars framing every open finger hole + hit targets!
   const holeHitMeshes = [];
   const collarGeo = new THREE.TorusGeometry(HOLE_RADIUS + 0.003, 0.011, 8, 24);
@@ -687,6 +771,7 @@ export function buildRoyalRotaryTelephone(displayFont, maxAniso = 4) {
     handsetGroup,
     holeHitMeshes,
     dialPlateTex,
+    hubCrestTex,
     bakeliteTex,
   };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import * as THREE from "three";
 import { PortfolioModeSwitch } from "@/components/portfolio/PortfolioModeContext";
@@ -635,7 +636,15 @@ export default function HorrorRoomShell({
       <header className="subpage-header">
         <div className="subpage-header-left">
           <Link href="/" className="brand-link" data-interactive="true">
-            <span className="brand-symbol">L.</span>
+            <span className="brand-symbol">
+              <Image
+                src="/logo-chrome.png"
+                alt="Luv Agarwal Crest"
+                width={28}
+                height={28}
+                className="brand-logo-img"
+              />
+            </span>
             <span className="brand-text-col">
               <span className="brand-name">THE UNKNOWN ROOM</span>
               <span className="brand-return">← RETURN TO WALL</span>
@@ -835,10 +844,15 @@ export default function HorrorRoomShell({
           height: 36px;
           display: grid;
           place-items: center;
+          padding: 4px;
           border: 1px solid rgba(220, 198, 160, 0.52);
-          background: rgba(16, 14, 12, 0.75);
-          font: 17px Georgia, serif;
+          background: rgba(16, 14, 12, 0.78);
           flex-shrink: 0;
+        }
+        .brand-symbol :global(.brand-logo-img) {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
         }
         .brand-text-col {
           display: flex;

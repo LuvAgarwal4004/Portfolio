@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import * as THREE from "three";
 import { PortfolioModeSwitch } from "@/components/portfolio/PortfolioModeContext";
@@ -1062,7 +1063,15 @@ export default function ProjectsView({ displayFontFamily = "Cinzel, Georgia, ser
 
       <header className="graveyard-hud-top">
         <Link href="/" className="brand-mark">
-          <span className="brand-symbol">L.</span>
+          <span className="brand-symbol">
+            <Image
+              src="/logo-chrome.png"
+              alt="Luv Agarwal Crest"
+              width={26}
+              height={26}
+              className="brand-logo-img"
+            />
+          </span>
           <span className="brand-stack">
             <span className="brand-name">THE UNKNOWN ROOM</span>
             <span className="brand-sub">← RETURN TO WALL</span>
@@ -1331,9 +1340,14 @@ export default function ProjectsView({ displayFontFamily = "Cinzel, Georgia, ser
           height: 34px;
           display: grid;
           place-items: center;
+          padding: 4px;
           border: 1px solid rgba(220, 198, 160, 0.5);
           background: rgba(10, 12, 18, 0.76);
-          font: 16px Georgia, serif;
+        }
+        .brand-symbol :global(.brand-logo-img) {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
         }
         .brand-stack {
           display: flex;
