@@ -1146,14 +1146,14 @@ export function buildTimelineRail(dossiers) {
 
   // Main oak-mounted wrought iron timeline bar running cleanly in front of all 4 flat-slanted slots.
   const bar = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.036, 0.12), ironMat);
-  bar.position.set(0, 0.018, 1.48);
+  bar.position.set(0, 0.018, 1.64);
   bar.castShadow = true;
   bar.receiveShadow = true;
   railGroup.add(bar);
 
   const brassTrack = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 6.6, 12), brassMat);
   brassTrack.rotation.z = Math.PI * 0.5;
-  brassTrack.position.set(0, 0.044, 1.48);
+  brassTrack.position.set(0, 0.044, 1.64);
   railGroup.add(brassTrack);
 
   // Brass milestone pins & angled cast-iron blotter cradles supporting each resting dossier cleanly.
@@ -1169,25 +1169,25 @@ export function buildTimelineRail(dossiers) {
     pinMats.push(pinMat);
 
     const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 0.06, 18), pinMat);
-    pin.position.set(entry.slotX, 0.042, 1.48);
+    pin.position.set(entry.slotX, 0.042, 1.64);
     pin.castShadow = true;
     railGroup.add(pin);
 
     // Subtle dark cast-iron book blotter cradle beneath resting flat-tilted dossier.
     const cradleBase = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.026, 2.04), ironMat);
-    cradleBase.position.set(entry.slotX, 0.013, 0.12);
+    cradleBase.position.set(entry.slotX, 0.013, 0.34);
     cradleBase.receiveShadow = true;
     railGroup.add(cradleBase);
 
     const cradleLip = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.068, 0.05), brassMat);
-    cradleLip.position.set(entry.slotX, 0.05, 1.24);
+    cradleLip.position.set(entry.slotX, 0.05, 1.45);
     cradleLip.castShadow = true;
     railGroup.add(cradleLip);
   });
 
   // Sliding Brass Timeline Indicator Needle that physically tracks inspected dossiers!
   const carriageGroup = new THREE.Group();
-  carriageGroup.position.set(dossiers[dossiers.length - 1].slotX, 0.055, 1.48);
+  carriageGroup.position.set(dossiers[dossiers.length - 1].slotX, 0.055, 1.64);
 
   const sliderBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.2), brassMat);
   sliderBody.castShadow = true;

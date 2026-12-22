@@ -95,8 +95,8 @@ export default function ExperienceView({
     scene.environmentIntensity = 0.34;
 
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
-    camera.position.set(0, 6.45, 1.52);
-    camera.lookAt(0, 0.08, -0.25);
+    camera.position.set(0, 7.85, 1.48);
+    camera.lookAt(0, 0.18, -0.72);
 
     // Balanced, glare-free study illumination so matte parchment text reads effortlessly.
     const hemiLight = new THREE.HemisphereLight(0x889ab8, 0x160f0b, 0.3);
@@ -165,23 +165,24 @@ export default function ExperienceView({
     wallMesh.receiveShadow = true;
     scene.add(wallMesh);
 
-    // 2. Antique Chronometer with Interlocking Brass Clockwork & Swinging Pendulum (angled toward top-down view).
+    // 2. Antique Chronometer with Interlocking Brass Clockwork & Swinging Pendulum (angled up cleanly into top-down view).
     const clockwork = buildChronometerClockwork(displayFontFamily, maxAniso);
-    clockwork.group.position.set(0, 0.36, -2.18);
-    clockwork.group.rotation.x = -0.82;
+    clockwork.group.scale.setScalar(0.84);
+    clockwork.group.position.set(0, 0.29, -1.16);
+    clockwork.group.rotation.x = -1.24;
     scene.add(clockwork.group);
 
     const clockCradle = new THREE.Mesh(
-      new THREE.BoxGeometry(1.78, 0.24, 0.72),
+      new THREE.BoxGeometry(1.56, 0.18, 1.88),
       new THREE.MeshStandardMaterial({ color: 0x1b110b, roughness: 0.78, metalness: 0.08 })
     );
-    clockCradle.position.set(0, 0.12, -2.24);
+    clockCradle.position.set(0, 0.09, -1.98);
     clockCradle.receiveShadow = true;
     scene.add(clockCradle);
 
     // 3. Glass Hurricane Oil Lantern on Upper-Left Oak Corner.
     const lanternObj = buildHurricaneLantern();
-    lanternObj.lanternGroup.position.set(-4.05, 0, -1.65);
+    lanternObj.lanternGroup.position.set(-4.05, 0, -1.75);
     lanternObj.lanternGroup.rotation.y = 0.38;
     scene.add(lanternObj.lanternGroup);
 
@@ -198,7 +199,7 @@ export default function ExperienceView({
         bodyFontFamily,
         maxAniso
       );
-      built.rootGroup.position.set(entry.slotX, 0.24, 0.12);
+      built.rootGroup.position.set(entry.slotX, 0.24, 0.34);
       built.rootGroup.rotation.set(-Math.PI * 0.5 + 0.12, -entry.slotX * 0.035, 0);
       scene.add(built.rootGroup);
       return built;
@@ -266,12 +267,12 @@ export default function ExperienceView({
     let carriageX = EXPERIENCE_DOSSIERS[3].slotX;
     let carriageVel = 0;
 
-    const camPos = new THREE.Vector3(0, 6.45, 1.52);
-    const camPosGoal = new THREE.Vector3(0, 6.45, 1.52);
-    const camLook = new THREE.Vector3(0, 0.08, -0.25);
-    const camLookGoal = new THREE.Vector3(0, 0.08, -0.25);
-    const spotTargetSpring = new THREE.Vector3(0, 0.25, 0.1);
-    const spotTargetGoal = new THREE.Vector3(0, 0.25, 0.1);
+    const camPos = new THREE.Vector3(0, 7.85, 1.48);
+    const camPosGoal = new THREE.Vector3(0, 7.85, 1.48);
+    const camLook = new THREE.Vector3(0, 0.18, -0.72);
+    const camLookGoal = new THREE.Vector3(0, 0.18, -0.72);
+    const spotTargetSpring = new THREE.Vector3(0, 0.25, -0.1);
+    const spotTargetGoal = new THREE.Vector3(0, 0.25, -0.1);
 
     const selectDossier = (idx) => {
       const clampedIdx =
@@ -500,7 +501,7 @@ export default function ExperienceView({
         restPos.set(
           d.entry.slotX,
           0.24 + d.hoverVal * 0.1,
-          0.12 + d.hoverVal * 0.04
+          0.34 + d.hoverVal * 0.04
         );
         // Center open 2-page spread horizontally at world x = 0 cleanly above table in top-down space.
         inspectPos.set(0.765, 1.54, 0.44);
@@ -544,16 +545,16 @@ export default function ExperienceView({
         spotTargetGoal.set(-0.35 + pointerNdc.x * 0.55, 1.52, 0.44 + pointerNdc.y * 0.3);
         readerSpot.intensity += (9.0 - readerSpot.intensity) * (1 - Math.exp(-6 * dt));
       } else {
-        const overviewPad = aspect < 1.52 ? 1.52 / aspect : 1;
+        const overviewPad = aspect < 1.56 ? 1.56 / aspect : 1;
         camPosGoal.set(
           pointerNdc.x * 0.22,
-          6.45 * overviewPad - pointerNdc.y * 0.1,
-          1.52 * overviewPad
+          7.85 * overviewPad - pointerNdc.y * 0.1,
+          1.48 * overviewPad
         );
-        camLookGoal.set(pointerNdc.x * 0.16, 0.08, -0.25 + pointerNdc.y * 0.1);
+        camLookGoal.set(pointerNdc.x * 0.16, 0.18, -0.72 + pointerNdc.y * 0.1);
 
         const targetSlotX = hoveredDossier >= 0 ? EXPERIENCE_DOSSIERS[hoveredDossier].slotX : pointerNdc.x * 2.8;
-        spotTargetGoal.set(targetSlotX, 0.25, 0.1);
+        spotTargetGoal.set(targetSlotX, 0.25, 0.15);
         readerSpot.intensity += (12.5 - readerSpot.intensity) * (1 - Math.exp(-6 * dt));
       }
 
