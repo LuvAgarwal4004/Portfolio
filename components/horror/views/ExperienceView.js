@@ -80,7 +80,7 @@ export default function ExperienceView({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 0.88;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.domElement.className = "experience-three-canvas";
     mount.appendChild(renderer.domElement);
@@ -88,49 +88,49 @@ export default function ExperienceView({
     const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x050404);
-    scene.fog = new THREE.FogExp2(0x050404, 0.052);
+    scene.fog = new THREE.FogExp2(0x050404, 0.048);
 
     const envRT = makeArchiveEnv(renderer);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.72;
+    scene.environmentIntensity = 0.34;
 
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
-    camera.position.set(0, 3.8, 5.75);
-    camera.lookAt(0, 0.65, -0.3);
+    camera.position.set(0, 6.45, 1.52);
+    camera.lookAt(0, 0.08, -0.25);
 
-    // Subtle atmospheric lighting + interactive cursor examiner spotlight.
-    const hemiLight = new THREE.HemisphereLight(0x889ab8, 0x160f0b, 0.36);
+    // Balanced, glare-free study illumination so matte parchment text reads effortlessly.
+    const hemiLight = new THREE.HemisphereLight(0x889ab8, 0x160f0b, 0.3);
     scene.add(hemiLight);
 
-    const keyDeskLight = new THREE.SpotLight(0xffe1b5, 58, 26, 0.94, 0.85, 1.05);
-    keyDeskLight.position.set(-4.2, 7.6, 4.4);
+    const keyDeskLight = new THREE.SpotLight(0xffe1b5, 18, 28, 0.96, 0.92, 1.0);
+    keyDeskLight.position.set(-5.2, 9.2, 3.6);
     keyDeskLight.castShadow = true;
     keyDeskLight.shadow.mapSize.set(2048, 2048);
     keyDeskLight.shadow.camera.near = 1.5;
-    keyDeskLight.shadow.camera.far = 22;
+    keyDeskLight.shadow.camera.far = 24;
     keyDeskLight.shadow.bias = -0.0003;
     keyDeskLight.shadow.normalBias = 0.004;
-    keyDeskLight.target.position.set(0, 0.5, 0.2);
+    keyDeskLight.target.position.set(0, 0.2, 0.1);
     scene.add(keyDeskLight, keyDeskLight.target);
 
-    const moonlightRim = new THREE.DirectionalLight(0x98b2d4, 0.84);
+    const moonlightRim = new THREE.DirectionalLight(0x8da7ca, 0.44);
     moonlightRim.position.set(5.4, 5.2, -3.2);
     scene.add(moonlightRim);
 
     // Warm crimson study accent from upper right arch shadows.
-    const crimsonRim = new THREE.PointLight(0xa12822, 3.4, 14, 1.4);
+    const crimsonRim = new THREE.PointLight(0xa12822, 2.2, 14, 1.4);
     crimsonRim.position.set(4.6, 2.8, -3.6);
     scene.add(crimsonRim);
 
     // Hurricane oil lantern warm flickering light source on left study corner.
-    const lanternPoint = new THREE.PointLight(0xff9848, 14.5, 12, 1.35);
-    lanternPoint.position.set(-4.15, 0.95, -1.65);
+    const lanternPoint = new THREE.PointLight(0xff9848, 8.5, 12, 1.35);
+    lanternPoint.position.set(-4.05, 0.95, -1.55);
     scene.add(lanternPoint);
 
-    // Cursor-steered reading spotlight illuminating inspected parchment sheets clearly.
-    const readerSpot = new THREE.SpotLight(0xffe7c4, 34, 16, 0.56, 0.9, 1.05);
-    readerSpot.position.set(0.2, 5.2, 3.6);
-    readerSpot.target.position.set(0, 0.8, 0.2);
+    // Angled side reading lamp illuminating open files softly without direct specular glare.
+    const readerSpot = new THREE.SpotLight(0xffe3bd, 12.5, 18, 0.68, 0.95, 1.05);
+    readerSpot.position.set(-3.2, 6.1, 2.3);
+    readerSpot.target.position.set(0, 0.4, 0.1);
     scene.add(readerSpot, readerSpot.target);
 
     // 1. Aged Dark Oak Archive Desk & Back Brick Study Wall.
@@ -165,15 +165,23 @@ export default function ExperienceView({
     wallMesh.receiveShadow = true;
     scene.add(wallMesh);
 
-    // 2. Antique Chronometer with Interlocking Brass Clockwork & Swinging Pendulum.
+    // 2. Antique Chronometer with Interlocking Brass Clockwork & Swinging Pendulum (angled toward top-down view).
     const clockwork = buildChronometerClockwork(displayFontFamily, maxAniso);
-    clockwork.group.position.set(0, 0, -2.55);
-    clockwork.group.rotation.x = 0.04;
+    clockwork.group.position.set(0, 0.36, -2.18);
+    clockwork.group.rotation.x = -0.82;
     scene.add(clockwork.group);
+
+    const clockCradle = new THREE.Mesh(
+      new THREE.BoxGeometry(1.78, 0.24, 0.72),
+      new THREE.MeshStandardMaterial({ color: 0x1b110b, roughness: 0.78, metalness: 0.08 })
+    );
+    clockCradle.position.set(0, 0.12, -2.24);
+    clockCradle.receiveShadow = true;
+    scene.add(clockCradle);
 
     // 3. Glass Hurricane Oil Lantern on Upper-Left Oak Corner.
     const lanternObj = buildHurricaneLantern();
-    lanternObj.lanternGroup.position.set(-4.15, 0, -1.75);
+    lanternObj.lanternGroup.position.set(-4.05, 0, -1.65);
     lanternObj.lanternGroup.rotation.y = 0.38;
     scene.add(lanternObj.lanternGroup);
 
@@ -181,7 +189,7 @@ export default function ExperienceView({
     const timeline = buildTimelineRail(EXPERIENCE_DOSSIERS);
     scene.add(timeline.railGroup);
 
-    // 5. Four Articulated Hinged 3D Case Dossiers arrayed along the desk cradles.
+    // 5. Four Articulated Hinged 3D Case Dossiers arrayed flat-tilted on top-down cradles.
     const dossiers = EXPERIENCE_DOSSIERS.map((entry, idx) => {
       const built = buildCaseDossier(
         entry,
@@ -190,8 +198,8 @@ export default function ExperienceView({
         bodyFontFamily,
         maxAniso
       );
-      built.rootGroup.position.set(entry.slotX, 0.62, -0.3);
-      built.rootGroup.rotation.set(-1.06, -entry.slotX * 0.055, 0);
+      built.rootGroup.position.set(entry.slotX, 0.24, 0.12);
+      built.rootGroup.rotation.set(-Math.PI * 0.5 + 0.12, -entry.slotX * 0.035, 0);
       scene.add(built.rootGroup);
       return built;
     });
@@ -258,12 +266,12 @@ export default function ExperienceView({
     let carriageX = EXPERIENCE_DOSSIERS[3].slotX;
     let carriageVel = 0;
 
-    const camPos = new THREE.Vector3(0, 3.8, 5.75);
-    const camPosGoal = new THREE.Vector3(0, 3.8, 5.75);
-    const camLook = new THREE.Vector3(0, 0.65, -0.3);
-    const camLookGoal = new THREE.Vector3(0, 0.65, -0.3);
-    const spotTargetSpring = new THREE.Vector3(0, 0.8, 0.2);
-    const spotTargetGoal = new THREE.Vector3(0, 0.8, 0.2);
+    const camPos = new THREE.Vector3(0, 6.45, 1.52);
+    const camPosGoal = new THREE.Vector3(0, 6.45, 1.52);
+    const camLook = new THREE.Vector3(0, 0.08, -0.25);
+    const camLookGoal = new THREE.Vector3(0, 0.08, -0.25);
+    const spotTargetSpring = new THREE.Vector3(0, 0.25, 0.1);
+    const spotTargetGoal = new THREE.Vector3(0, 0.25, 0.1);
 
     const selectDossier = (idx) => {
       const clampedIdx =
@@ -447,8 +455,8 @@ export default function ExperienceView({
         1.0
       );
       lanternObj.flameMesh.rotation.z = Math.sin(elapsed * 4.4) * 0.08 + pointerNdc.x * 0.04;
-      lanternObj.auraMesh.material.opacity = clamp(0.32 * flicker, 0.18, 0.48);
-      lanternPoint.intensity = 14.5 * flicker;
+      lanternObj.auraMesh.material.opacity = clamp(0.28 * flicker, 0.16, 0.42);
+      lanternPoint.intensity = 8.5 * flicker;
 
       // 3. Sliding Brass Timeline Carriage Physics along Iron Rail.
       const focusIdx =
@@ -491,21 +499,21 @@ export default function ExperienceView({
 
         restPos.set(
           d.entry.slotX,
-          0.62 + d.hoverVal * 0.14,
-          -0.3 + d.hoverVal * 0.11
+          0.24 + d.hoverVal * 0.1,
+          0.12 + d.hoverVal * 0.04
         );
-        // Center open 2-page spread horizontally at world x = 0 (since left flap spans -1.53 relative to spine).
-        inspectPos.set(0.765, 2.15, 1.48);
+        // Center open 2-page spread horizontally at world x = 0 cleanly above table in top-down space.
+        inspectPos.set(0.765, 1.54, 0.44);
 
         tmpPos.lerpVectors(restPos, inspectPos, easedLift);
         // Gentle arc height hump mid-flight for natural hand-lifted weight.
-        tmpPos.y += Math.sin(tLift * Math.PI) * 0.34;
+        tmpPos.y += Math.sin(tLift * Math.PI) * 0.28;
         d.rootGroup.position.copy(tmpPos);
 
-        const restPitch = -1.06 + d.hoverVal * 0.16;
-        const restYaw = -d.entry.slotX * 0.055;
-        const inspectPitch = -0.22 - pointerNdc.y * 0.035;
-        const inspectYaw = pointerNdc.x * 0.045;
+        const restPitch = -Math.PI * 0.5 + 0.12 + d.hoverVal * 0.07;
+        const restYaw = -d.entry.slotX * 0.035;
+        const inspectPitch = -1.2 - pointerNdc.y * 0.025;
+        const inspectYaw = pointerNdc.x * 0.035;
 
         d.rootGroup.rotation.x = THREE.MathUtils.lerp(restPitch, inspectPitch, easedLift);
         d.rootGroup.rotation.y = THREE.MathUtils.lerp(restYaw, inspectYaw, easedLift);
@@ -514,36 +522,39 @@ export default function ExperienceView({
         // Hinged cover opens outward cleanly -169° around left spine axis (-Math.PI * 0.94).
         d.coverPivot.rotation.y = -clamp(d.openVal, 0, 1.02) * (Math.PI * 0.94);
 
-        // Slightly brighten open parchment ink & dim closed front covers unobtrusively.
-        const paperEmissive = isActive ? 0.34 : 0.22;
-        d.rightSheetMat.emissiveIntensity = paperEmissive;
-        d.innerLeftMat.emissiveIntensity = paperEmissive;
-        d.frontFaceMat.emissiveIntensity = isHover ? 0.32 : 0.19;
+        // Keep matte parchment completely free of washed-out emissive glare.
+        d.rightSheetMat.emissiveIntensity = 0.03;
+        d.innerLeftMat.emissiveIntensity = 0.03;
+        d.frontFaceMat.emissiveIntensity = isHover ? 0.09 : 0.03;
       });
 
-      // 5. Camera & Interactive Reading Spotlight Smoothing.
+      // 5. Top-to-Bottom Camera & Soft Anti-Glare Reading Lamp Smoothing.
       const aspect = Math.max(camera.aspect, 0.8);
       if (activeDossier >= 0) {
         const aspectPad = aspect < 1.5 ? 1.5 / aspect : 1;
-        const targetZ = (zoomMacro ? 4.35 : 5.48) * aspectPad;
-        const targetY = zoomMacro ? 2.48 : 2.78;
-        camPosGoal.set(pointerNdc.x * 0.14, targetY - pointerNdc.y * 0.08, targetZ);
-        camLookGoal.set(pointerNdc.x * 0.06, zoomMacro ? 2.06 : 1.92, 1.42);
-
-        spotTargetGoal.set(pointerNdc.x * 0.8, 2.05 + pointerNdc.y * 0.5, 1.45);
-        readerSpot.intensity += (44 - readerSpot.intensity) * (1 - Math.exp(-6 * dt));
-      } else {
-        const overviewPad = aspect < 1.48 ? 1.48 / aspect : 1;
-        camPosGoal.set(
-          pointerNdc.x * 0.28,
-          3.78 - pointerNdc.y * 0.12,
-          5.68 * overviewPad
+        const targetY = (zoomMacro ? 4.02 : 4.78) * aspectPad;
+        const targetZ = (zoomMacro ? 1.56 : 1.72) * aspectPad;
+        camPosGoal.set(pointerNdc.x * 0.12, targetY - pointerNdc.y * 0.06, targetZ);
+        camLookGoal.set(
+          pointerNdc.x * (zoomMacro ? 0.32 : 0.06),
+          zoomMacro ? 1.58 - pointerNdc.y * 0.22 : 1.48,
+          0.44 - pointerNdc.y * (zoomMacro ? 0.18 : 0.04)
         );
-        camLookGoal.set(pointerNdc.x * 0.2, 0.68 + pointerNdc.y * 0.14, -0.35);
 
-        const targetSlotX = hoveredDossier >= 0 ? EXPERIENCE_DOSSIERS[hoveredDossier].slotX : pointerNdc.x * 3.1;
-        spotTargetGoal.set(targetSlotX, 0.65, -0.2);
-        readerSpot.intensity += (32 - readerSpot.intensity) * (1 - Math.exp(-6 * dt));
+        spotTargetGoal.set(-0.35 + pointerNdc.x * 0.55, 1.52, 0.44 + pointerNdc.y * 0.3);
+        readerSpot.intensity += (9.0 - readerSpot.intensity) * (1 - Math.exp(-6 * dt));
+      } else {
+        const overviewPad = aspect < 1.52 ? 1.52 / aspect : 1;
+        camPosGoal.set(
+          pointerNdc.x * 0.22,
+          6.45 * overviewPad - pointerNdc.y * 0.1,
+          1.52 * overviewPad
+        );
+        camLookGoal.set(pointerNdc.x * 0.16, 0.08, -0.25 + pointerNdc.y * 0.1);
+
+        const targetSlotX = hoveredDossier >= 0 ? EXPERIENCE_DOSSIERS[hoveredDossier].slotX : pointerNdc.x * 2.8;
+        spotTargetGoal.set(targetSlotX, 0.25, 0.1);
+        readerSpot.intensity += (12.5 - readerSpot.intensity) * (1 - Math.exp(-6 * dt));
       }
 
       const camSmooth = 1 - Math.exp(-6.2 * dt);

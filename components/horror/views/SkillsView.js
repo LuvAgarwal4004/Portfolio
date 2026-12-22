@@ -1356,8 +1356,8 @@ export default function SkillsView({
     scene.fog = new THREE.FogExp2(0x070505, 0.012);
 
     const camera = new THREE.PerspectiveCamera(40, 1, 0.15, 50);
-    const lookTarget = new THREE.Vector3(0, 0.04, 0.14);
-    const camAnchor = new THREE.Vector3(0, 5.4, 4.4);
+    const lookTarget = new THREE.Vector3(0, 0.08, 0.16);
+    const camAnchor = new THREE.Vector3(0, 5.8, 1.05);
     camera.position.copy(camAnchor);
     camera.lookAt(lookTarget);
 
@@ -1624,9 +1624,9 @@ export default function SkillsView({
     let macroTarget = 0;
     let macroProgress = 0;
 
-    let tableCamDist = 7.9;
-    let baseInspectDist = 6.3;
-    let camPitch = -0.89; // Looking slightly down across the wooden table.
+    let tableCamDist = 6.2;
+    let baseInspectDist = 4.9;
+    let camPitch = -1.39; // Crisp top-to-bottom study perspective looking flat down onto the table.
 
     const camForward = new THREE.Vector3();
     const camRight = new THREE.Vector3();
@@ -1639,10 +1639,10 @@ export default function SkillsView({
         // Active hero card rests ON TOP of the lower cards (higher elevation above oak table), face UP!
         return {
           x: 0,
-          y: 0.145,
+          y: 0.18,
           z: 0.18,
-          yaw: 0.015,
-          pitch: -Math.PI * 0.5 + 0.024,
+          yaw: 0.01,
+          pitch: -Math.PI * 0.5 + 0.08,
           flipY: 0,
         };
       }
@@ -1778,7 +1778,7 @@ export default function SkillsView({
     const pointerNdc = new THREE.Vector2(0, 0);
     const clickNdcVec = new THREE.Vector2(0, 0);
     const tablePlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-    const tableDirNorm = new THREE.Vector3(0, 5.1, 4.1).normalize();
+    const tableDirNorm = new THREE.Vector3(0, 5.8, 1.05).normalize();
     const camBaseTemp = new THREE.Vector3();
     const rayHit = new THREE.Vector3();
     const springSpot = new THREE.Vector3(0, 0.2, 0.2);
@@ -1795,16 +1795,17 @@ export default function SkillsView({
       camera.updateProjectionMatrix();
 
       const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
-      const distH = 2.75 / tanHalfFov;
-      const distW = 3.25 / (tanHalfFov * Math.max(aspect, 0.42));
+      // Top-to-bottom framing: make the front tarot card large and readable right on table overview without clicking.
+      const distH = 2.08 / tanHalfFov;
+      const distW = 2.75 / (tanHalfFov * Math.max(aspect, 0.42));
       tableCamDist = Math.max(distH, distW);
 
-      // Bring first-click inspection close to the screen (large, vivid, clear of table).
-      const inspectH = 1.88 / tanHalfFov;
-      const inspectW = 1.24 / (tanHalfFov * Math.max(aspect, 0.42));
+      // First-click inspection pulls card right up to comfortable close-reading distance.
+      const inspectH = 1.66 / tanHalfFov;
+      const inspectW = 1.18 / (tanHalfFov * Math.max(aspect, 0.42));
       baseInspectDist = Math.max(inspectH, inspectW);
 
-      // Update camera base orientation vector along normalized angle (0, 5.1, 4.1).
+      // Update camera base orientation vector along normalized top-down angle (0, 5.8, 1.05).
       camAnchor.copy(lookTarget).addScaledVector(tableDirNorm, tableCamDist);
       camera.position.copy(camAnchor);
       camera.lookAt(lookTarget);
@@ -2040,13 +2041,13 @@ export default function SkillsView({
       }
 
       // Compute close-up inspection perch hovering cleanly near viewer and well above tabletop.
-      const activeDist = baseInspectDist * (1 - macroProgress * 0.30);
+      const activeDist = baseInspectDist * (1 - macroProgress * 0.28);
       const panScale = 0.22 + macroProgress * 0.78;
       inspectWorld
         .copy(camera.position)
         .addScaledVector(camForward, activeDist)
-        .addScaledVector(camRight, -pointerNdc.x * (0.06 + macroProgress * 0.45))
-        .addScaledVector(camUp, -0.05 - pointerNdc.y * (0.16 + macroProgress * 0.75));
+        .addScaledVector(camRight, -pointerNdc.x * (0.05 + macroProgress * 0.42))
+        .addScaledVector(camUp, -0.02 - pointerNdc.y * (0.12 + macroProgress * 0.65));
 
       for (let i = 0; i < cards.length; i++) {
         const card = cards[i];

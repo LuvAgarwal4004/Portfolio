@@ -8,13 +8,13 @@ export const EXPERIENCE_DOSSIERS = [
     id: "production-web",
     numeral: "I",
     code: "CASE 01",
-    spanLabel: "1.5+ YEARS",
-    coverTitle: "PRODUCTION WEB",
-    coverSub: "DOZENS OF DEPLOYED SITES",
+    spanLabel: "1.5 YEARS",
+    coverTitle: "Full stack Web Development",
+    coverSub: "1.5 years of experience; dozens of production websites",
     stamp: "1.5+ YRS LIVE",
     stampColor: "#6e2918",
-    roleHeadline: "Full-Stack Web Engineering",
-    roleSub: "1.5+ Years · Dozens of Production Websites",
+    roleHeadline: "Full stack Web Development",
+    roleSub: "1.5 years of experience; dozens of production websites",
     summary:
       "For the past 1.5 years, I have been designing, engineering, and deploying dozens of production-level websites end to end—handling frontend architecture, backend APIs, authentication, and live production performance.",
     bullets: [
@@ -24,23 +24,23 @@ export const EXPERIENCE_DOSSIERS = [
     ],
     tags: ["1.5+ YEARS", "NEXT.JS", "REACT", "NODE.JS", "MONGODB"],
     metrics: [
-      ["TRACK RECORD", "1.5+ Years Shipping"],
+      ["TRACK RECORD", "1.5 Years Experience"],
       ["DEPLOYMENTS", "Dozens of Live Sites"],
       ["CORE STACK", "MERN & Next.js"],
     ],
-    slotX: -3.06,
+    slotX: -2.82,
   },
   {
     id: "freelance",
     numeral: "II",
     code: "CASE 02",
     spanLabel: "FREELANCE",
-    coverTitle: "CLIENT DELIVERY",
-    coverSub: "FREELANCING & REAL CLIENTS",
+    coverTitle: "Freelance Web Developer",
+    coverSub: "Dealing with real life client",
     stamp: "CLIENT VERIFIED",
     stampColor: "#5e3315",
     roleHeadline: "Freelance Web Developer",
-    roleSub: "Independent Freelancing Account · Real Clients",
+    roleSub: "Dealing with real life client",
     summary:
       "Created a freelancing account and worked hands-on with real-life clients—translating business requirements and custom design visions into deployed, reliable websites.",
     bullets: [
@@ -51,18 +51,18 @@ export const EXPERIENCE_DOSSIERS = [
     tags: ["FREELANCING", "REAL CLIENTS", "CUSTOM UI", "PRODUCTION"],
     metrics: [
       ["CHANNEL", "Freelance Account"],
-      ["ENGAGEMENT", "Direct Real-Life Clients"],
+      ["ENGAGEMENT", "Dealing with Real Clients"],
       ["DELIVERY", "Brief to Live Launch"],
     ],
-    slotX: -1.02,
+    slotX: -0.94,
   },
   {
     id: "collegebuddies",
     numeral: "III",
     code: "CASE 03",
     spanLabel: "STARTUP",
-    coverTitle: "COLLEGEBUDDIES",
-    coverSub: "JUNIOR SOFTWARE DEVELOPER",
+    coverTitle: "CollegeBuddies",
+    coverSub: "Junior Software Developer",
     stamp: "STARTUP LOG",
     stampColor: "#483326",
     roleHeadline: "CollegeBuddies",
@@ -80,15 +80,15 @@ export const EXPERIENCE_DOSSIERS = [
       ["ROLE", "Junior Software Developer"],
       ["ENVIRONMENT", "Fast-Paced Startup"],
     ],
-    slotX: 1.02,
+    slotX: 0.94,
   },
   {
     id: "statutide",
     numeral: "IV",
     code: "CASE 04",
     spanLabel: "CURRENT",
-    coverTitle: "STATUTIDE",
-    coverSub: "SOFTWARE ENGINEERING INTERN",
+    coverTitle: "Statutide",
+    coverSub: "Software Engineering Intern",
     stamp: "ACTIVE // PRESENT",
     stampColor: "#8a1618",
     roleHeadline: "Statutide",
@@ -106,7 +106,7 @@ export const EXPERIENCE_DOSSIERS = [
       ["STATUS", "Currently Working (Intern)"],
       ["FOCUS", "Production Engineering"],
     ],
-    slotX: 3.06,
+    slotX: 2.82,
   },
 ];
 
@@ -403,46 +403,46 @@ export function makeDossierCoverTextures(entry, displayFont, maxAniso = 4) {
     ctx.font = `700 32px "Courier New", monospace`;
     ctx.fillText(`${entry.code} // MILESTONE ${entry.numeral}`, w * 0.52, 185);
 
-    // Big bold cream-parchment pasted title card mounted neatly in upper-middle cover!
-    const plateX = 132;
-    const plateY = 270;
-    const plateW = w - 216;
-    const plateH = 510;
+    // Big bold antique-linen pasted title card mounted neatly in upper-middle cover (matte non-glare finish).
+    const plateX = 124;
+    const plateY = 265;
+    const plateW = w - 204;
+    const plateH = 525;
 
     ctx.save();
     ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
     ctx.shadowBlur = 24;
     ctx.shadowOffsetY = 10;
     const labelGrad = ctx.createLinearGradient(plateX, plateY, plateX, plateY + plateH);
-    labelGrad.addColorStop(0, "#ede0c4");
-    labelGrad.addColorStop(1, "#d8c39b");
+    labelGrad.addColorStop(0, "#cbb48d");
+    labelGrad.addColorStop(1, "#ae946a");
     ctx.fillStyle = labelGrad;
     roundRectPath(ctx, plateX, plateY, plateW, plateH, 10);
     ctx.fill();
     ctx.restore();
 
-    ctx.strokeStyle = "#5a4228";
+    ctx.strokeStyle = "#4d3620";
     ctx.lineWidth = 3.5;
     roundRectPath(ctx, plateX + 16, plateY + 16, plateW - 32, plateH - 32, 6);
     ctx.stroke();
 
-    ctx.fillStyle = "#6e1b18";
-    ctx.font = `700 30px "Courier New", monospace`;
-    ctx.fillText(entry.spanLabel, w * 0.5 + 24, plateY + 102);
+    ctx.fillStyle = "#621614";
+    ctx.font = `700 28px "Courier New", monospace`;
+    ctx.fillText(entry.spanLabel, w * 0.5 + 22, plateY + 86);
 
-    ctx.fillStyle = "#17110d";
-    ctx.font = `700 62px ${dispFont}, Georgia, serif`;
+    ctx.fillStyle = "#120c08";
+    ctx.font = `700 46px ${dispFont}, Georgia, serif`;
     const titleLines = wrapLines(ctx, entry.coverTitle, plateW - 76);
-    const startTY = titleLines.length > 1 ? plateY + 215 : plateY + 252;
+    const startTY = titleLines.length > 1 ? plateY + 188 : plateY + 236;
     titleLines.forEach((line, idx) => {
-      ctx.fillText(line, w * 0.5 + 24, startTY + idx * 74);
+      ctx.fillText(line, w * 0.5 + 22, startTY + idx * 60);
     });
 
-    ctx.fillStyle = "#4c3824";
-    ctx.font = `700 28px "Courier New", monospace`;
-    const subLines = wrapLines(ctx, entry.coverSub, plateW - 76);
+    ctx.fillStyle = "#332214";
+    ctx.font = `700 25px "Courier New", monospace`;
+    const subLines = wrapLines(ctx, entry.coverSub, plateW - 84);
     subLines.forEach((line, idx) => {
-      ctx.fillText(line, w * 0.5 + 24, plateY + 372 + idx * 36);
+      ctx.fillText(line, w * 0.5 + 22, plateY + 346 + idx * 34);
     });
 
     bCtx.fillStyle = "#cacaca";
@@ -529,9 +529,9 @@ export function makeDossierInsideTextures(entry, displayFont, bodyFont, maxAniso
     lCtx.shadowBlur = 24;
     lCtx.shadowOffsetY = 10;
     const cGrad = lCtx.createRadialGradient(w * 0.5, h * 0.45, 50, w * 0.5, h * 0.5, h * 0.6);
-    cGrad.addColorStop(0, "#f2e7ce");
-    cGrad.addColorStop(0.75, "#e2d0ad");
-    cGrad.addColorStop(1, "#c7ae82");
+    cGrad.addColorStop(0, "#c4ad86");
+    cGrad.addColorStop(0.75, "#af966d");
+    cGrad.addColorStop(1, "#8c724b");
     lCtx.fillStyle = cGrad;
     roundRectPath(lCtx, cardX, cardY, cardW, cardH, 8);
     lCtx.fill();
@@ -541,25 +541,25 @@ export function makeDossierInsideTextures(entry, displayFont, bodyFont, maxAniso
     for (let i = 0; i < 900; i++) {
       const px = cardX + rand() * cardW;
       const py = cardY + rand() * cardH;
-      lCtx.fillStyle = `rgba(98, 56, 24, ${0.03 + rand() * 0.08})`;
+      lCtx.fillStyle = `rgba(98, 56, 24, ${0.025 + rand() * 0.06})`;
       lCtx.fillRect(px, py, 2 + rand() * 4, 1.5 + rand() * 3);
     }
 
-    lCtx.strokeStyle = "rgba(86, 56, 28, 0.5)";
+    lCtx.strokeStyle = "rgba(64, 40, 18, 0.55)";
     lCtx.lineWidth = 2.5;
     roundRectPath(lCtx, cardX + 26, cardY + 26, cardW - 52, cardH - 52, 4);
     lCtx.stroke();
 
     lCtx.textAlign = "left";
-    lCtx.fillStyle = "#6e1c1a";
+    lCtx.fillStyle = "#5f1312";
     lCtx.font = `700 28px "Courier New", monospace`;
     lCtx.fillText(`ARCHIVE RECORD · ${entry.code}`, cardX + 64, cardY + 112);
 
-    lCtx.fillStyle = "#18120e";
-    lCtx.font = `700 54px ${dispFont}, Georgia, serif`;
+    lCtx.fillStyle = "#100a06";
+    lCtx.font = `700 52px ${dispFont}, Georgia, serif`;
     lCtx.fillText("SUMMARY LEDGER", cardX + 64, cardY + 188);
 
-    lCtx.strokeStyle = "rgba(70, 44, 22, 0.45)";
+    lCtx.strokeStyle = "rgba(56, 34, 16, 0.5)";
     lCtx.lineWidth = 2;
     lCtx.beginPath();
     lCtx.moveTo(cardX + 64, cardY + 216);
@@ -569,24 +569,24 @@ export function makeDossierInsideTextures(entry, displayFont, bodyFont, maxAniso
     // 3 structured key-value metrics on left card!
     entry.metrics.forEach(([kLabel, kVal], idx) => {
       const by = cardY + 302 + idx * 185;
-      lCtx.fillStyle = "rgba(74, 48, 24, 0.08)";
+      lCtx.fillStyle = "rgba(60, 38, 18, 0.1)";
       roundRectPath(lCtx, cardX + 60, by - 46, cardW - 120, 146, 8);
       lCtx.fill();
-      lCtx.strokeStyle = "rgba(84, 56, 28, 0.34)";
+      lCtx.strokeStyle = "rgba(64, 40, 18, 0.42)";
       lCtx.lineWidth = 2;
       lCtx.stroke();
 
-      lCtx.fillStyle = "#6e251a";
-      lCtx.font = `700 25px "Courier New", monospace`;
+      lCtx.fillStyle = "#5f1912";
+      lCtx.font = `700 24px "Courier New", monospace`;
       lCtx.fillText(kLabel, cardX + 88, by + 4);
 
-      lCtx.fillStyle = "#17110d";
-      lCtx.font = `700 40px ${dispFont}, Georgia, serif`;
+      lCtx.fillStyle = "#100a06";
+      lCtx.font = `700 35px ${dispFont}, Georgia, serif`;
       lCtx.fillText(kVal, cardX + 88, by + 64);
     });
 
     // Stacks / Verified Tags block on lower left sheet.
-    lCtx.fillStyle = "#5a4229";
+    lCtx.fillStyle = "#3e2a16";
     lCtx.font = `700 24px "Courier New", monospace`;
     lCtx.fillText("TECHNOLOGIES & DOMAIN TAGS", cardX + 64, cardY + 906);
 
@@ -600,14 +600,14 @@ export function makeDossierInsideTextures(entry, displayFont, bodyFont, maxAniso
         tx = cardX + 64;
         ty += 66;
       }
-      lCtx.fillStyle = "rgba(38, 25, 16, 0.9)";
+      lCtx.fillStyle = "rgba(32, 20, 12, 0.94)";
       roundRectPath(lCtx, tx, ty - 34, tw, 48, 6);
       lCtx.fill();
       lCtx.strokeStyle = "rgba(182, 146, 94, 0.7)";
       lCtx.lineWidth = 2;
       lCtx.stroke();
 
-      lCtx.fillStyle = "#efe0c0";
+      lCtx.fillStyle = "#ebd9b4";
       lCtx.fillText(tag, tx + 22, ty);
       tx += tw + 16;
     }
@@ -633,17 +633,17 @@ export function makeDossierInsideTextures(entry, displayFont, bodyFont, maxAniso
     lCtx.textAlign = "center";
     lCtx.fillText(entry.numeral, sealX, sealY + 7);
 
-    // ----- 2. INSIDE RIGHT SHEET (Warm Bright Aged Parchment Full Details!) -----
+    // ----- 2. INSIDE RIGHT SHEET (Warm Matte Aged Parchment — Anti-Glare & Ultra-Readable!) -----
     const rCtx = rightCanvas.getContext("2d");
     const rBg = rCtx.createRadialGradient(w * 0.52, h * 0.42, 60, w * 0.5, h * 0.5, h * 0.72);
-    rBg.addColorStop(0, "#f5ead2");
-    rBg.addColorStop(0.68, "#e6d5b2");
-    rBg.addColorStop(1, "#bfa579");
+    rBg.addColorStop(0, "#c5af88");
+    rBg.addColorStop(0.68, "#b29970");
+    rBg.addColorStop(1, "#8b7049");
     rCtx.fillStyle = rBg;
     rCtx.fillRect(0, 0, w, h);
 
     // Ruled ledger lines faintly visible behind copy.
-    rCtx.strokeStyle = "rgba(86, 62, 36, 0.14)";
+    rCtx.strokeStyle = "rgba(62, 42, 22, 0.16)";
     rCtx.lineWidth = 1.6;
     for (let y = 315; y < h - 90; y += 54) {
       rCtx.beginPath();
@@ -657,84 +657,88 @@ export function makeDossierInsideTextures(entry, displayFont, bodyFont, maxAniso
       const px = rand() * w;
       const py = rand() * h;
       const inRead = px > 90 && px < w - 90 && py > 180 && py < h - 120;
-      rCtx.fillStyle = `rgba(98, 52, 22, ${inRead ? 0.025 : 0.07 + rand() * 0.11})`;
+      rCtx.fillStyle = `rgba(88, 46, 18, ${inRead ? 0.02 : 0.065 + rand() * 0.1})`;
       rCtx.fillRect(px, py, 2 + rand() * 5, 1.5 + rand() * 3.5);
     }
 
     // Outer frame border.
-    rCtx.strokeStyle = "rgba(74, 48, 24, 0.52)";
+    rCtx.strokeStyle = "rgba(58, 36, 16, 0.58)";
     rCtx.lineWidth = 3;
     roundRectPath(rCtx, 48, 48, w - 96, h - 96, 8);
     rCtx.stroke();
 
     // Header badge.
     rCtx.textAlign = "left";
-    rCtx.fillStyle = "#7a1c19";
+    rCtx.fillStyle = "#621311";
     rCtx.font = `700 28px "Courier New", monospace`;
     rCtx.fillText(`FIELD CHRONICLE · ${entry.code} // ${entry.spanLabel}`, 92, 128);
 
     // Main Company / Milestone Headline.
-    rCtx.fillStyle = "#16100b";
-    rCtx.font = `700 64px ${dispFont}, Georgia, serif`;
+    rCtx.fillStyle = "#100a06";
+    rCtx.font = `700 54px ${dispFont}, Georgia, serif`;
     const rTitleLines = wrapLines(rCtx, entry.roleHeadline, w - 184);
-    let cursorY = 208;
+    let cursorY = 204;
     rTitleLines.forEach((line) => {
       rCtx.fillText(line, 92, cursorY);
-      cursorY += 74;
+      cursorY += 64;
     });
 
     // Subtitle.
-    rCtx.fillStyle = "#5c2f1a";
-    rCtx.font = `italic 600 34px ${bFont}, Georgia, serif`;
-    rCtx.fillText(entry.roleSub, 92, cursorY + 6);
-    cursorY += 54;
+    rCtx.fillStyle = "#3f1c0d";
+    rCtx.font = `italic 700 32px ${bFont}, Georgia, serif`;
+    const rSubLines = wrapLines(rCtx, entry.roleSub, w - 184);
+    rSubLines.forEach((line) => {
+      rCtx.fillText(line, 92, cursorY + 4);
+      cursorY += 40;
+    });
+    cursorY += 16;
 
     // Divider line.
-    rCtx.strokeStyle = "#4d341c";
+    rCtx.strokeStyle = "#3d2612";
     rCtx.lineWidth = 3;
     rCtx.beginPath();
     rCtx.moveTo(92, cursorY);
     rCtx.lineTo(w - 92, cursorY);
     rCtx.stroke();
-    cursorY += 74;
+    cursorY += 68;
 
     // Narrative Overview Paragraph.
-    rCtx.fillStyle = "#1c1510";
-    rCtx.font = `600 36px ${bFont}, Georgia, serif`;
+    rCtx.fillStyle = "#120c07";
+    rCtx.font = `700 35px ${bFont}, Georgia, serif`;
     const sumLines = wrapLines(rCtx, entry.summary, w - 188);
     sumLines.forEach((line) => {
       rCtx.fillText(line, 92, cursorY);
-      cursorY += 52;
+      cursorY += 50;
     });
 
-    cursorY += 46;
+    cursorY += 42;
 
     // Sub-section title.
-    rCtx.fillStyle = "#741d19";
+    rCtx.fillStyle = "#5f1412";
     rCtx.font = `700 26px "Courier New", monospace`;
     rCtx.fillText("KEY FIELD NOTES & DELIVERABLES", 92, cursorY);
-    cursorY += 58;
+    cursorY += 54;
 
     // Bulleted notes cleanly wrapped with generous line-height & crisp contrast!
     entry.bullets.forEach((bullet) => {
-      rCtx.fillStyle = "#7c1d19";
+      rCtx.fillStyle = "#621412";
       rCtx.beginPath();
       rCtx.arc(106, cursorY - 12, 7, 0, Math.PI * 2);
       rCtx.fill();
 
-      rCtx.fillStyle = "#1a130e";
-      rCtx.font = `600 33px ${bFont}, Georgia, serif`;
+      rCtx.fillStyle = "#110b07";
+      rCtx.font = `700 32px ${bFont}, Georgia, serif`;
       const bLines = wrapLines(rCtx, bullet, w - 230);
       bLines.forEach((line) => {
         rCtx.fillText(line, 134, cursorY);
-        cursorY += 46;
+        cursorY += 44;
       });
-      cursorY += 28;
+      cursorY += 24;
     });
 
     // Bottom handwritten signoff.
-    rCtx.fillStyle = "rgba(42, 26, 14, 0.85)";
-    rCtx.font = `italic 600 30px ${bFont}, Georgia, serif`;
+    rCtx.fillStyle = "rgba(32, 18, 9, 0.9)";
+    rCtx.font = `italic 700 30px ${bFont}, Georgia, serif`;
     rCtx.fillText("Verified Record — Luv Agarwal", 92, h - 98);
   };
 
@@ -1140,19 +1144,19 @@ export function buildTimelineRail(dossiers) {
     metalness: 0.85,
   });
 
-  // Main oak-mounted wrought iron timeline bar running cleanly in front of all 4 slots.
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.036, 0.12), ironMat);
-  bar.position.set(0, 0.018, 1.32);
+  // Main oak-mounted wrought iron timeline bar running cleanly in front of all 4 flat-slanted slots.
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.036, 0.12), ironMat);
+  bar.position.set(0, 0.018, 1.48);
   bar.castShadow = true;
   bar.receiveShadow = true;
   railGroup.add(bar);
 
-  const brassTrack = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 7.0, 12), brassMat);
+  const brassTrack = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 6.6, 12), brassMat);
   brassTrack.rotation.z = Math.PI * 0.5;
-  brassTrack.position.set(0, 0.044, 1.32);
+  brassTrack.position.set(0, 0.044, 1.48);
   railGroup.add(brassTrack);
 
-  // Brass milestone pins & angled cast-iron desk cradles holding each dossier neatly above y = 0.
+  // Brass milestone pins & angled cast-iron blotter cradles supporting each resting dossier cleanly.
   const pinMats = [];
   dossiers.forEach((entry) => {
     const pinMat = new THREE.MeshStandardMaterial({
@@ -1165,25 +1169,25 @@ export function buildTimelineRail(dossiers) {
     pinMats.push(pinMat);
 
     const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 0.06, 18), pinMat);
-    pin.position.set(entry.slotX, 0.042, 1.32);
+    pin.position.set(entry.slotX, 0.042, 1.48);
     pin.castShadow = true;
     railGroup.add(pin);
 
-    // Subtle dark cast-iron book cradle supporting each resting dossier cleanly.
-    const cradleBase = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.03, 0.62), ironMat);
-    cradleBase.position.set(entry.slotX, 0.015, 0.16);
+    // Subtle dark cast-iron book blotter cradle beneath resting flat-tilted dossier.
+    const cradleBase = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.026, 2.04), ironMat);
+    cradleBase.position.set(entry.slotX, 0.013, 0.12);
     cradleBase.receiveShadow = true;
     railGroup.add(cradleBase);
 
-    const cradleLip = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.08, 0.05), brassMat);
-    cradleLip.position.set(entry.slotX, 0.04, 0.64);
+    const cradleLip = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.068, 0.05), brassMat);
+    cradleLip.position.set(entry.slotX, 0.05, 1.24);
     cradleLip.castShadow = true;
     railGroup.add(cradleLip);
   });
 
   // Sliding Brass Timeline Indicator Needle that physically tracks inspected dossiers!
   const carriageGroup = new THREE.Group();
-  carriageGroup.position.set(dossiers[dossiers.length - 1].slotX, 0.055, 1.32);
+  carriageGroup.position.set(dossiers[dossiers.length - 1].slotX, 0.055, 1.48);
 
   const sliderBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.2), brassMat);
   sliderBody.castShadow = true;
@@ -1234,11 +1238,12 @@ export function buildCaseDossier(entry, index, displayFont, bodyFont, maxAniso =
 
   const rightSheetMat = new THREE.MeshStandardMaterial({
     map: insideTex.rightMap,
-    roughness: 0.86,
-    metalness: 0.04,
+    roughness: 0.98,
+    metalness: 0.0,
+    envMapIntensity: 0.08,
     emissiveMap: insideTex.rightMap,
-    emissive: new THREE.Color(0xf7ebd2),
-    emissiveIntensity: 0.24,
+    emissive: new THREE.Color(0xc5af88),
+    emissiveIntensity: 0.03,
   });
   const rightSheet = new THREE.Mesh(
     new THREE.PlaneGeometry(DOSSIER_W - 0.05, DOSSIER_H - 0.07),
@@ -1272,11 +1277,12 @@ export function buildCaseDossier(entry, index, displayFont, bodyFont, maxAniso =
     map: coverTex.map,
     bumpMap: coverTex.bumpMap,
     bumpScale: 0.012,
-    roughness: 0.72,
-    metalness: 0.16,
+    roughness: 0.92,
+    metalness: 0.04,
+    envMapIntensity: 0.14,
     emissiveMap: coverTex.map,
-    emissive: new THREE.Color(0xf4e3c3),
-    emissiveIntensity: 0.18,
+    emissive: new THREE.Color(0xcab289),
+    emissiveIntensity: 0.03,
   });
   const coverFront = new THREE.Mesh(
     new THREE.PlaneGeometry(DOSSIER_W, DOSSIER_H),
@@ -1288,11 +1294,12 @@ export function buildCaseDossier(entry, index, displayFont, bodyFont, maxAniso =
   // Inside Left Panel (rotated Math.PI so it faces viewer cleanly when folder swings open!).
   const innerLeftMat = new THREE.MeshStandardMaterial({
     map: insideTex.leftMap,
-    roughness: 0.84,
-    metalness: 0.05,
+    roughness: 0.98,
+    metalness: 0.0,
+    envMapIntensity: 0.08,
     emissiveMap: insideTex.leftMap,
-    emissive: new THREE.Color(0xf7ebd2),
-    emissiveIntensity: 0.22,
+    emissive: new THREE.Color(0xc5af88),
+    emissiveIntensity: 0.03,
   });
   const coverInnerLeft = new THREE.Mesh(
     new THREE.PlaneGeometry(DOSSIER_W, DOSSIER_H),

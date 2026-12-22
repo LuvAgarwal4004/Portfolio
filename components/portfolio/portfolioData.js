@@ -144,8 +144,8 @@ export const EXPERIENCE_DATA = [
   {
     id: "production-web",
     code: "01",
-    era: "Full-Stack Web Engineering",
-    subtitle: "1.5+ Years · Dozens of Production Websites",
+    era: "Full stack Web Development",
+    subtitle: "1.5 years of experience; dozens of production websites",
     summary:
       "Over the past 1.5 years, I have built and deployed dozens of production-level websites end to end—owning UI craft, backend systems, hosting, and live performance.",
     notes: [
@@ -159,7 +159,7 @@ export const EXPERIENCE_DATA = [
     id: "freelance",
     code: "02",
     era: "Freelance Web Developer",
-    subtitle: "Independent Client Work · Real-Life Delivery",
+    subtitle: "Dealing with real life client",
     summary:
       "Created a dedicated freelancing account and worked directly with real-life clients to turn custom requirements into live, business-ready web applications.",
     notes: [
