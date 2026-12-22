@@ -13,7 +13,6 @@ import {
   getDigitBaseAngle,
   makeStudyEnv,
   makeDeskWoodTextures,
-  makePlasterWallTextures,
   buildRoyalRotaryTelephone,
   buildRustyNotebook,
   buildClassicalLamp,
@@ -59,13 +58,13 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
     }
 
     const scene = new THREE.Scene();
-    // Gloomy study tone yet warmly lit & bright enough to read every handwritten line clearly!
-    scene.background = new THREE.Color(0x231b14);
-    scene.fog = new THREE.FogExp2(0x1f1711, 0.025);
+    // Dull & gloomy midnight study desk atmosphere while keeping written contact ink crystal clear.
+    scene.background = new THREE.Color(0x0b0806);
+    scene.fog = new THREE.FogExp2(0x0c0907, 0.045);
 
-    const camera = new THREE.PerspectiveCamera(40, 1, 0.15, 45);
-    camera.position.set(0.0, 4.45, 4.15);
-    camera.lookAt(0.05, 0.36, 0.2);
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.15, 45);
+    camera.position.set(0.05, 5.15, 1.62);
+    camera.lookAt(0.05, 0.16, 0.1);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -76,7 +75,7 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.24;
+    renderer.toneMappingExposure = 1.06;
     renderer.domElement.className = "contact-three-canvas";
     mount.appendChild(renderer.domElement);
 
@@ -84,17 +83,17 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
 
     const envRT = makeStudyEnv(renderer);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.78;
+    scene.environmentIntensity = 0.72;
 
-    // 1. Bright Gloomy Study Lighting (strong warm classical illumination without washing paper).
-    const ambient = new THREE.AmbientLight(0xf6ead6, 0.94);
+    // 1. Dull & Gloomy Dusk Lighting with Focused Warm Classical Side Lamp on Desk Notes.
+    const ambient = new THREE.AmbientLight(0xd9c7ad, 0.44);
     scene.add(ambient);
 
-    const hemi = new THREE.HemisphereLight(0xfff1d8, 0x382619, 0.72);
+    const hemi = new THREE.HemisphereLight(0xe0cba8, 0x160e08, 0.36);
     scene.add(hemi);
 
-    const ceilingWash = new THREE.DirectionalLight(0xfff0d4, 1.15);
-    ceilingWash.position.set(-2.2, 7.2, 4.4);
+    const ceilingWash = new THREE.DirectionalLight(0xdcd0be, 0.65);
+    ceilingWash.position.set(-2.2, 7.2, 3.8);
     ceilingWash.castShadow = true;
     ceilingWash.shadow.mapSize.set(2048, 2048);
     ceilingWash.shadow.camera.left = -6;
@@ -105,70 +104,64 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
     ceilingWash.shadow.normalBias = 0.012;
     scene.add(ceilingWash);
 
-    // 2. Textured Wooden Study Desk & Lit Aged Parlor Wall Backdrop.
+    // 2. Dark Weathered Wooden Study Table fading softly into dusk edges.
     const deskTex = makeDeskWoodTextures(maxAniso);
-    const deskGeo = new THREE.BoxGeometry(16, 0.3, 11);
+    const deskGeo = new THREE.BoxGeometry(22, 0.3, 16);
     const deskMat = new THREE.MeshStandardMaterial({
       map: deskTex.map,
       bumpMap: deskTex.bumpMap,
-      bumpScale: 0.025,
+      bumpScale: 0.028,
       roughnessMap: deskTex.roughnessMap,
-      roughness: 0.78,
-      metalness: 0.08,
+      roughness: 0.82,
+      metalness: 0.06,
     });
     const deskMesh = new THREE.Mesh(deskGeo, deskMat);
     deskMesh.position.set(0, -0.15, 0);
     deskMesh.receiveShadow = true;
     scene.add(deskMesh);
 
-    const wallTex = makePlasterWallTextures(maxAniso);
-    const wallMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(24, 14),
-      new THREE.MeshStandardMaterial({
-        map: wallTex.map,
-        roughness: 0.95,
-        metalness: 0.02,
-      })
-    );
-    wallMesh.position.set(0, 4.5, -3.9);
-    wallMesh.receiveShadow = true;
-    scene.add(wallMesh);
-
-    // 3. Royal Brown Scroll Rotary Telephone (Left of Desk).
+    // 3. Royal Brown Bakelite Rotary Telephone (Left of Desk).
     const phone = buildRoyalRotaryTelephone(displayFontFamily, maxAniso);
-    phone.phoneGroup.position.set(-1.52, 0, 0.34);
-    phone.phoneGroup.rotation.y = 0.16;
+    phone.phoneGroup.position.set(-1.38, 0, 0.16);
+    phone.phoneGroup.rotation.y = 0.08;
     scene.add(phone.phoneGroup);
 
-    // 4. Rusty Open Contact Notebook (Right of Desk, angled slightly toward camera for razor clarity!).
+    // 4. Rusty Open Contact Notebook (Right of Desk, resting cleanly flat for top-down reading!).
     const notebook = buildRustyNotebook(displayFontFamily, maxAniso);
-    notebook.nbGroup.position.set(1.42, 0.02, 0.28);
-    notebook.nbGroup.rotation.y = -0.12;
-    notebook.nbGroup.rotation.x = 0.16; // Prop open pages cleanly toward viewer!
+    notebook.nbGroup.position.set(1.36, 0.01, 0.14);
+    notebook.nbGroup.rotation.y = -0.04;
+    notebook.nbGroup.rotation.x = 0.04;
     scene.add(notebook.nbGroup);
 
-    // 5. Classical Lamp positioned by far right edge so only part of the lamp peeks into view!
+    // 5. Classical Lamp positioned at upper-right perimeter so only shade edge & arm peek into view!
     const lamp = buildClassicalLamp();
-    lamp.lampGroup.position.set(4.45, 0, -1.75);
+    lamp.lampGroup.position.set(3.85, 0, -1.72);
     scene.add(lamp.lampGroup);
 
     lamp.lampGroup.updateMatrixWorld(true);
     const bulbWorldPos = lamp.shadeLocalBulbWorld.clone();
     lamp.lampGroup.localToWorld(bulbWorldPos);
 
-    // Warm classical lamp point + spotlight flooding across both open notebook & rotary phone.
-    const lampPoint = new THREE.PointLight(0xffcb82, 18, 13, 1.25);
+    // Warm classical side lamp spotlighting the rusty open notebook & telephone face cleanly.
+    const lampPoint = new THREE.PointLight(0xffc97d, 14, 11, 1.35);
     lampPoint.position.copy(bulbWorldPos);
     scene.add(lampPoint);
 
-    const lampSpot = new THREE.SpotLight(0xffd79c, 42, 14, 0.95, 0.88, 1.1);
+    const lampSpot = new THREE.SpotLight(0xffcb82, 48, 12, 0.92, 0.88, 1.15);
     lampSpot.position.copy(bulbWorldPos);
     lampSpot.castShadow = true;
     lampSpot.shadow.mapSize.set(1024, 1024);
     lampSpot.shadow.bias = -0.0004;
-    lampSpot.target.position.set(0.45, 0.1, 0.25);
+    lampSpot.target.position.set(1.15, 0.14, 0.18);
     scene.add(lampSpot);
     scene.add(lampSpot.target);
+
+    // Soft raking lamp fill catching brushed brass & perforated dial holes on the brown phone.
+    const dialSpot = new THREE.SpotLight(0xffe0b0, 14, 8, 0.72, 0.92, 1.2);
+    dialSpot.position.set(-0.9, 3.6, 2.2);
+    dialSpot.target.position.set(-1.38, 0.65, 0.45);
+    scene.add(dialSpot);
+    scene.add(dialSpot.target);
 
     // Subtle floating dust particles catching the warm classical lamp rays.
     const dustCount = 72;
@@ -457,8 +450,8 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
     resize();
 
     // 7. Camera Target Modes & Animation Loop.
-    const camPosCurrent = new THREE.Vector3(0, 4.4, 4.1);
-    const camLookCurrent = new THREE.Vector3(0.05, 0.36, 0.2);
+    const camPosCurrent = new THREE.Vector3(0.05, 5.2, 1.7);
+    const camLookCurrent = new THREE.Vector3(0.05, 0.16, 0.1);
     const camPosGoal = new THREE.Vector3();
     const camLookGoal = new THREE.Vector3();
 
@@ -470,31 +463,31 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
       prevTime = now;
       const elapsed = now / 1000;
 
-      // A. Compute Camera Goal based on Desk Overview / Close Phone / Close Notebook.
+      // A. Compute Camera Goal: Top-to-Bottom Overview for Crisp Reading vs Close Phone/Notebook Focus.
       if (activeMode === "phone") {
         camPosGoal.set(
-          -1.28 + pointerNdc.x * 0.14,
-          2.22 + pointerNdc.y * 0.1,
-          2.65
+          -1.26 + pointerNdc.x * 0.1,
+          2.28 + pointerNdc.y * 0.08,
+          1.76
         );
-        camLookGoal.set(-1.46, 0.56, 0.38);
+        camLookGoal.set(-1.38, 0.62, 0.42);
       } else if (activeMode === "notebook") {
-        const nbZoomDist = isPortrait ? 3.55 : 2.55;
+        const nbZoomDist = isPortrait ? 3.5 : 2.38;
         camPosGoal.set(
-          1.42 + pointerNdc.x * 0.18,
-          nbZoomDist + pointerNdc.y * 0.14,
-          1.62
+          1.36 + pointerNdc.x * 0.16,
+          nbZoomDist + pointerNdc.y * 0.12,
+          0.72
         );
-        camLookGoal.set(1.42 + pointerNdc.x * 0.08, 0.18, 0.28 - pointerNdc.y * 0.06);
+        camLookGoal.set(1.36 + pointerNdc.x * 0.06, 0.18, 0.14 - pointerNdc.y * 0.06);
       } else {
-        // Desk Overview keeps Phone (left), Open Rusty Notebook (right), & Cropped Lamp (top-right edge) balanced!
-        const panX = isPortrait ? pointerNdc.x * 1.45 : pointerNdc.x * 0.24;
+        // Steep ~72 deg Top-to-Bottom Desk View: phone (left), rusty notebook parallel & readable (right), cropped lamp (top-right).
+        const panX = isPortrait ? pointerNdc.x * 1.45 : pointerNdc.x * 0.18;
         camPosGoal.set(
-          -0.05 + panX,
-          4.15 * deskScaleFactor + pointerNdc.y * 0.16,
-          3.95 * deskScaleFactor
+          0.02 + panX,
+          5.05 * deskScaleFactor + pointerNdc.y * 0.12,
+          1.56 * deskScaleFactor
         );
-        camLookGoal.set(0.05 + panX * 0.55, 0.28, 0.22);
+        camLookGoal.set(0.06 + panX * 0.55, 0.16, 0.1);
       }
 
       const camSmooth = 1 - Math.exp(-5.6 * dt);
@@ -537,18 +530,18 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
         ringTimer = Math.max(0, ringTimer - dt);
         const burst = Math.sin(elapsed * 32) > -0.2 ? 1 : 0;
         const vib = burst * Math.sin(elapsed * 95);
-        phone.handsetGroup.position.y = 1.32 + Math.abs(vib) * 0.025;
+        phone.handsetGroup.position.y = 1.18 + Math.abs(vib) * 0.025;
         phone.handsetGroup.rotation.z = vib * 0.032;
         if (ringTimer === 0) {
           setIsRinging(false);
-          phone.handsetGroup.position.y = 1.32;
+          phone.handsetGroup.position.y = 1.18;
           phone.handsetGroup.rotation.z = 0;
           setStatusLabel("LINE IDLE · DIAL OR CHECK CONTACT NOTES");
         }
       }
 
       // D. Warm Classical Lamp Gentle Ambient Shimmer & Dust Drift.
-      lampPoint.intensity = 18 + Math.sin(elapsed * 5.2) * 0.45 + Math.sin(elapsed * 17) * 0.15;
+      lampPoint.intensity = 14 + Math.sin(elapsed * 5.2) * 0.4 + Math.sin(elapsed * 17) * 0.14;
 
       const dArr = dustGeo.attributes.position.array;
       for (let i = 0; i < dustCount; i++) {
@@ -585,8 +578,9 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
       deskTex.map.dispose();
       deskTex.bumpMap.dispose();
       deskTex.roughnessMap.dispose();
-      wallTex.map.dispose();
       phone.dialPlateTex.map.dispose();
+      phone.bakeliteTex.map.dispose();
+      phone.bakeliteTex.roughnessMap.dispose();
       notebook.pagesTex.map.dispose();
       notebook.pagesTex.bumpMap.dispose();
       envRT.dispose();
@@ -712,7 +706,7 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
         body {
           margin: 0;
           padding: 0;
-          background: #1c1510;
+          background: #0b0806;
           overflow: hidden;
         }
         .contact-study-room {
@@ -721,7 +715,7 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
           height: 100svh;
           min-height: 580px;
           overflow: hidden;
-          background: #221a13;
+          background: #0b0806;
           color: #f2e6cf;
           font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
           user-select: none;
