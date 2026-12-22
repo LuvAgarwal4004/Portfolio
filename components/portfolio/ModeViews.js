@@ -75,9 +75,16 @@ export function SkillsModeRouter({ displayFontFamily, bodyFontFamily }) {
   );
 }
 
-export function ExperienceModeRouter() {
+export function ExperienceModeRouter({ displayFontFamily, bodyFontFamily }) {
   const { isImmersive, isMobile } = usePortfolioMode();
-  return !isMobile && isImmersive ? <DynamicExperienceView /> : <CleanExperienceView />;
+  return !isMobile && isImmersive ? (
+    <DynamicExperienceView
+      displayFontFamily={displayFontFamily}
+      bodyFontFamily={bodyFontFamily}
+    />
+  ) : (
+    <CleanExperienceView />
+  );
 }
 
 export function ContactModeRouter({ displayFontFamily }) {

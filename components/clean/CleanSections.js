@@ -342,7 +342,7 @@ export function AboutSection({ showHeaderLink = false }) {
 }
 
 export function ExperienceSection({ showHeaderLink = false }) {
-  const [openId, setOpenId] = useState("building");
+  const [openId, setOpenId] = useState("statutide");
 
   return (
     <section className="border-b border-[#dfd9ce] py-9 sm:py-12">

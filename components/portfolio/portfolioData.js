@@ -142,46 +142,60 @@ export const PROJECTS_DATA = [
 
 export const EXPERIENCE_DATA = [
   {
-    id: "beginning",
+    id: "production-web",
     code: "01",
-    era: "The Beginning",
-    subtitle: "Ideas & Curiosity",
+    era: "Full-Stack Web Engineering",
+    subtitle: "1.5+ Years · Dozens of Production Websites",
     summary:
-      "Started out pulling apart how websites actually render, animate, and communicate behind the browser window.",
+      "Over the past 1.5 years, I have built and deployed dozens of production-level websites end to end—owning UI craft, backend systems, hosting, and live performance.",
     notes: [
-      "Mastered core JavaScript, DOM mechanics, CSS spatial layouts, and responsive design fundamentals.",
-      "Built early interactive prototypes to understand frame timing, vector math, and state transitions.",
-      "Discovered a passion for atmospheric UI where visual storytelling and engineering meet.",
+      "Engineered and shipped dozens of live production websites using React, Next.js, Node.js, and MongoDB.",
+      "Handled custom design implementation, AI feature integration, authentication workflows, and bug/security hardening.",
+      "Configured Google Analytics, search verification, and production reliability across real deployed domains.",
     ],
-    tags: ["HTML / CSS", "JavaScript", "Canvas", "UI Foundations"],
+    tags: ["1.5+ Years", "Next.js", "React", "Node.js", "MongoDB"],
   },
   {
-    id: "building",
+    id: "freelance",
     code: "02",
-    era: "Building Things",
-    subtitle: "Projects & Client Delivery",
+    era: "Freelance Web Developer",
+    subtitle: "Independent Client Work · Real-Life Delivery",
     summary:
-      "Moved into full-stack web engineering and real-time 3D graphics—shipping complete production apps with authentication, databases, and WebGL scenes.",
+      "Created a dedicated freelancing account and worked directly with real-life clients to turn custom requirements into live, business-ready web applications.",
     notes: [
-      "Architected full-stack platforms including HITK Stationary, Nutrifit, SR Creations, and Multi Shop using Next.js, React, Node.js, and MongoDB.",
-      "Built custom Three.js interactive environments featuring procedural textures, real-time shadows, particle systems, and spring physics.",
-      "Delivered live websites for real-world clients including bug/security hardening, Google Analytics setup, and search verification.",
+      "Collaborated one-on-one with real clients from initial requirement scoping and UI planning through live deployment.",
+      "Translated custom business expectations into responsive, fast, production-level websites.",
+      "Managed feedback cycles, post-launch refinements, domain setup, and ongoing maintenance.",
     ],
-    tags: ["Next.js", "React", "Node.js", "MongoDB", "Three.js"],
+    tags: ["Freelancing", "Real-Life Clients", "Custom UI", "End-to-End Delivery"],
   },
   {
-    id: "next",
+    id: "collegebuddies",
     code: "03",
-    era: "What's Next",
-    subtitle: "Expanding Frontiers",
+    era: "CollegeBuddies",
+    subtitle: "Junior Software Developer · Startup",
     summary:
-      "Pushing deeper into scalable architecture, practical cybersecurity, AI-augmented products, and future hardware engineering.",
+      "Worked as a Junior Software Developer at the startup CollegeBuddies, contributing directly to feature development, UI workflows, and fast-paced startup shipping.",
     notes: [
-      "Advancing independent study across OSINT, networking, metadata analysis, and security auditing.",
-      "Open to ambitious engineering teams, collaborations, and building software that stands apart.",
-      "Continuing to experiment, learn fast, and bridge software with hardware systems.",
+      "Served as a Junior Software Developer inside an agile startup engineering environment at CollegeBuddies.",
+      "Built and maintained full-stack application features, responsive interfaces, and backend API integrations.",
+      "Iterated rapidly on live product improvements, debugging, and user experience polish alongside the team.",
     ],
-    tags: ["WebGL", "Cybersecurity", "AI / Mobile", "Open for Collab"],
+    tags: ["CollegeBuddies", "Junior Software Dev", "Startup", "Full-Stack"],
+  },
+  {
+    id: "statutide",
+    code: "04",
+    era: "Statutide",
+    subtitle: "Software Engineering Intern · Current Role",
+    summary:
+      "Currently working as an Intern at Statutide, applying full-stack engineering skills across live company projects and structured team workflows.",
+    notes: [
+      "Contributing daily as an active Intern at Statutide across real engineering deliverables and production repositories.",
+      "Writing clean, maintainable full-stack modules, resolving edge-case bugs, and collaborating through structured workflows.",
+      "Expanding production engineering discipline and system design skills while pursuing 2nd-year engineering studies.",
+    ],
+    tags: ["Statutide", "Current Intern", "Production Code", "Active Role"],
   },
 ];
 
