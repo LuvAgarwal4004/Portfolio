@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import * as THREE from "three";
-import { PortfolioModeSwitch } from "@/components/portfolio/PortfolioModeContext";
+import { PortfolioModeSwitch, usePortfolioMode } from "@/components/portfolio/PortfolioModeContext";
+import { createSafeWebGLRenderer, disposeSafeRenderer } from "@/components/horror/safeWebGL";
 
 const CARD_W = 2.18;
 const CARD_H = 3.52;
@@ -1336,6 +1337,7 @@ export default function SkillsView({
   const [zoomed, setZoomed] = useState(false);
   const [macroZoomed, setMacroZoomed] = useState(false);
   const [cursorHovered, setCursorHovered] = useState(false);
+  const { fallbackToLite } = usePortfolioMode();
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -1351,6 +1353,16 @@ export default function SkillsView({
       });
     }
 
+    const renderer = createSafeWebGLRenderer(
+      mount,
+      {
+        antialias: true,
+        powerPreference: "high-performance",
+      },
+      fallbackToLite
+    );
+    if (!renderer) return;
+
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x060505);
     scene.fog = new THREE.FogExp2(0x070505, 0.012);
@@ -1361,11 +1373,7 @@ export default function SkillsView({
     camera.position.copy(camAnchor);
     camera.lookAt(lookTarget);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: "high-performance",
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.85));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -2172,10 +2180,9 @@ export default function SkillsView({
       envRT.dispose();
       scene.environment = null;
 
-      renderer.dispose();
-      renderer.domElement.remove();
+      disposeSafeRenderer(renderer);
     };
-  }, [displayFontFamily, bodyFontFamily]);
+  }, [displayFontFamily, bodyFontFamily, fallbackToLite]);
 
   return (
     <main className="skills-room">

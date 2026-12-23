@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import * as THREE from "three";
 import toast from "react-hot-toast";
-import { PortfolioModeSwitch } from "@/components/portfolio/PortfolioModeContext";
+import { PortfolioModeSwitch, usePortfolioMode } from "@/components/portfolio/PortfolioModeContext";
+import { createSafeWebGLRenderer, disposeSafeRenderer } from "@/components/horror/safeWebGL";
 import {
   CONTACT_ENTRIES,
   STOP_ANGLE,
@@ -43,6 +44,7 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
   const [isRinging, setIsRinging] = useState(false);
   const [cursorHovered, setCursorHovered] = useState(false);
   const [statusLabel, setStatusLabel] = useState("PUT FINGER IN A DIGIT & DRAG CLOCKWISE");
+  const { fallbackToLite } = usePortfolioMode();
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -58,6 +60,16 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
       });
     }
 
+    const renderer = createSafeWebGLRenderer(
+      mount,
+      {
+        antialias: true,
+        powerPreference: "high-performance",
+      },
+      fallbackToLite
+    );
+    if (!renderer) return;
+
     const scene = new THREE.Scene();
     // Dull & gloomy midnight study desk atmosphere while keeping written contact ink crystal clear.
     scene.background = new THREE.Color(0x0b0806);
@@ -67,11 +79,7 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
     camera.position.set(0.05, 5.15, 1.62);
     camera.lookAt(0.05, 0.16, 0.1);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: "high-performance",
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.85));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -588,10 +596,9 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
       envRT.dispose();
       scene.environment = null;
 
-      renderer.dispose();
-      renderer.domElement.remove();
+      disposeSafeRenderer(renderer);
     };
-  }, [displayFontFamily]);
+  }, [displayFontFamily, fallbackToLite]);
 
   return (
     <main className="contact-study-room">

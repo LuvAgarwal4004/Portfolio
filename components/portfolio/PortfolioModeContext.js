@@ -11,6 +11,7 @@ const PortfolioModeContext = createContext({
   isMobile: false,
   toggleMode: () => {},
   setMode: () => {},
+  fallbackToLite: () => {},
 });
 
 export function PortfolioModeProvider({ children }) {
@@ -52,6 +53,10 @@ export function PortfolioModeProvider({ children }) {
     setRawMode((prev) => (prev === "standard" ? "immersive" : "standard"));
   }, [isMobile]);
 
+  const fallbackToLite = useCallback(() => {
+    setRawMode("standard");
+  }, []);
+
   const effectiveMode = isMobile ? "standard" : rawMode;
 
   return (
@@ -62,6 +67,7 @@ export function PortfolioModeProvider({ children }) {
         isMobile,
         toggleMode,
         setMode,
+        fallbackToLite,
       }}
     >
       {children}

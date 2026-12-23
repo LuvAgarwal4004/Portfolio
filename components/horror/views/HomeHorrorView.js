@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import * as THREE from "three";
-import { PortfolioModeSwitch } from "@/components/portfolio/PortfolioModeContext";
+import { PortfolioModeSwitch, usePortfolioMode } from "@/components/portfolio/PortfolioModeContext";
+import { createSafeWebGLRenderer, disposeSafeRenderer } from "@/components/horror/safeWebGL";
 
 const ITEMS = [
   { id: "about", href: "/about", kind: "about", code: "IDENTITY / 001", title: "Behind the screen.", description: "A little about the person building things.", action: "GET TO KNOW ME", position: [-5.25, 1.05, -8.7], size: [2.35, 2.9], angle: -0.035 },
@@ -645,6 +646,7 @@ export default function Home() {
   const cursorRef = useRef(null);
   const overlayRef = useRef(null);
   const router = useRouter();
+  const { fallbackToLite } = usePortfolioMode();
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -654,6 +656,17 @@ export default function Home() {
       overlay.style.opacity = "0";
     }
 
+    const renderer = createSafeWebGLRenderer(
+      mount,
+      {
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance",
+      },
+      fallbackToLite
+    );
+    if (!renderer) return;
+
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x030305);
 
@@ -661,11 +674,6 @@ export default function Home() {
     camera.position.set(0, 0, 0);
     camera.lookAt(0, 0, -10);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: false,
-      powerPreference: "high-performance",
-    });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1639,10 +1647,9 @@ export default function Home() {
       wallTexture.dispose();
       cards.forEach((card) => card.texture.dispose());
 
-      renderer.dispose();
-      renderer.domElement.remove();
+      disposeSafeRenderer(renderer);
     };
-  }, [router]);
+  }, [router, fallbackToLite]);
 
   return (
     <main className="horror-portfolio">

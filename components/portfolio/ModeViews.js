@@ -1,5 +1,6 @@
 "use client";
 
+import { Component } from "react";
 import dynamic from "next/dynamic";
 import { usePortfolioMode } from "@/components/portfolio/PortfolioModeContext";
 import {
@@ -10,6 +11,28 @@ import {
   CleanExperienceView,
   CleanContactView,
 } from "@/components/clean/CleanViews";
+
+class ImmersiveSceneBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    // Fall back gracefully to the lightweight editorial view if 3D chunk or WebGL fails.
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
+}
 
 function SceneLoadingFallback() {
   return (
@@ -46,18 +69,32 @@ const DynamicContactView = dynamic(
 
 export function HomeModeRouter() {
   const { isImmersive, isMobile } = usePortfolioMode();
-  return !isMobile && isImmersive ? <DynamicHomeHorrorView /> : <CleanHomeView />;
+  return !isMobile && isImmersive ? (
+    <ImmersiveSceneBoundary fallback={<CleanHomeView />}>
+      <DynamicHomeHorrorView />
+    </ImmersiveSceneBoundary>
+  ) : (
+    <CleanHomeView />
+  );
 }
 
 export function AboutModeRouter() {
   const { isImmersive, isMobile } = usePortfolioMode();
-  return !isMobile && isImmersive ? <DynamicAboutView /> : <CleanAboutView />;
+  return !isMobile && isImmersive ? (
+    <ImmersiveSceneBoundary fallback={<CleanAboutView />}>
+      <DynamicAboutView />
+    </ImmersiveSceneBoundary>
+  ) : (
+    <CleanAboutView />
+  );
 }
 
 export function ProjectsModeRouter({ displayFontFamily }) {
   const { isImmersive, isMobile } = usePortfolioMode();
   return !isMobile && isImmersive ? (
-    <DynamicProjectsView displayFontFamily={displayFontFamily} />
+    <ImmersiveSceneBoundary fallback={<CleanProjectsView />}>
+      <DynamicProjectsView displayFontFamily={displayFontFamily} />
+    </ImmersiveSceneBoundary>
   ) : (
     <CleanProjectsView />
   );
@@ -66,10 +103,12 @@ export function ProjectsModeRouter({ displayFontFamily }) {
 export function SkillsModeRouter({ displayFontFamily, bodyFontFamily }) {
   const { isImmersive, isMobile } = usePortfolioMode();
   return !isMobile && isImmersive ? (
-    <DynamicSkillsView
-      displayFontFamily={displayFontFamily}
-      bodyFontFamily={bodyFontFamily}
-    />
+    <ImmersiveSceneBoundary fallback={<CleanSkillsView />}>
+      <DynamicSkillsView
+        displayFontFamily={displayFontFamily}
+        bodyFontFamily={bodyFontFamily}
+      />
+    </ImmersiveSceneBoundary>
   ) : (
     <CleanSkillsView />
   );
@@ -78,10 +117,12 @@ export function SkillsModeRouter({ displayFontFamily, bodyFontFamily }) {
 export function ExperienceModeRouter({ displayFontFamily, bodyFontFamily }) {
   const { isImmersive, isMobile } = usePortfolioMode();
   return !isMobile && isImmersive ? (
-    <DynamicExperienceView
-      displayFontFamily={displayFontFamily}
-      bodyFontFamily={bodyFontFamily}
-    />
+    <ImmersiveSceneBoundary fallback={<CleanExperienceView />}>
+      <DynamicExperienceView
+        displayFontFamily={displayFontFamily}
+        bodyFontFamily={bodyFontFamily}
+      />
+    </ImmersiveSceneBoundary>
   ) : (
     <CleanExperienceView />
   );
@@ -90,7 +131,9 @@ export function ExperienceModeRouter({ displayFontFamily, bodyFontFamily }) {
 export function ContactModeRouter({ displayFontFamily }) {
   const { isImmersive, isMobile } = usePortfolioMode();
   return !isMobile && isImmersive ? (
-    <DynamicContactView displayFontFamily={displayFontFamily} />
+    <ImmersiveSceneBoundary fallback={<CleanContactView />}>
+      <DynamicContactView displayFontFamily={displayFontFamily} />
+    </ImmersiveSceneBoundary>
   ) : (
     <CleanContactView />
   );

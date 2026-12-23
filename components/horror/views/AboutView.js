@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import * as THREE from "three";
-import { PortfolioModeSwitch } from "@/components/portfolio/PortfolioModeContext";
+import { PortfolioModeSwitch, usePortfolioMode } from "@/components/portfolio/PortfolioModeContext";
+import { createSafeWebGLRenderer, disposeSafeRenderer } from "@/components/horror/safeWebGL";
 
 const PAPER_W = 6.2;
 const PAPER_H = 5.3;
@@ -820,7 +821,7 @@ function makePolaroidMaps(onReady) {
   bumpMap.anisotropy = 4;
 
   let cancelled = false;
-  const img = new Image();
+  const img = new window.Image();
   img.crossOrigin = "anonymous";
   img.onload = () => {
     if (cancelled) return;
@@ -829,6 +830,11 @@ function makePolaroidMaps(onReady) {
     roughnessMap.needsUpdate = true;
     bumpMap.needsUpdate = true;
     onReady?.();
+  };
+  img.onerror = () => {
+    if (cancelled) return;
+    renderFrame(null);
+    map.needsUpdate = true;
   };
   img.src = "/profile_pic.png";
 
@@ -945,6 +951,7 @@ export default function AboutView() {
   const zoomTargetRef = useRef(0);
   const [cursorHovered, setCursorHovered] = useState(false);
   const [zoomed, setZoomed] = useState(false);
+  const { fallbackToLite } = usePortfolioMode();
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -958,6 +965,17 @@ export default function AboutView() {
       });
     }
 
+    const renderer = createSafeWebGLRenderer(
+      mount,
+      {
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance",
+      },
+      fallbackToLite
+    );
+    if (!renderer) return;
+
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x060505);
 
@@ -965,12 +983,7 @@ export default function AboutView() {
     camera.position.set(0, 0, 8.4);
     camera.lookAt(0, 0, 0);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: false,
-      powerPreference: "high-performance",
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -992,7 +1005,7 @@ export default function AboutView() {
     rakingLamp.position.set(-4.4, 4.2, 6.6);
     rakingLamp.target.position.set(0, 0.2, 0);
     rakingLamp.castShadow = true;
-    rakingLamp.shadow.mapSize.set(2048, 2048);
+    rakingLamp.shadow.mapSize.set(1024, 1024);
     rakingLamp.shadow.camera.near = 1.5;
     rakingLamp.shadow.camera.far = 16;
     rakingLamp.shadow.bias = -0.00018;
@@ -1010,7 +1023,7 @@ export default function AboutView() {
     const flashlight = new THREE.SpotLight(0xffe3b5, 44, 22, 0.42, 0.90, 1.35);
     flashlight.position.set(-0.6, -1.0, 5.4);
     flashlight.castShadow = true;
-    flashlight.shadow.mapSize.set(2048, 2048);
+    flashlight.shadow.mapSize.set(1024, 1024);
     flashlight.shadow.camera.near = 1.5;
     flashlight.shadow.camera.far = 14;
     flashlight.shadow.bias = -0.00018;
@@ -1491,10 +1504,9 @@ export default function AboutView() {
       rustTextures.roughnessMap.dispose();
       dustSprite.dispose();
 
-      renderer.dispose();
-      renderer.domElement.remove();
+      disposeSafeRenderer(renderer);
     };
-  }, []);
+  }, [fallbackToLite]);
 
   const handleToggleZoom = () => {
     const nextZoomed = !zoomed;

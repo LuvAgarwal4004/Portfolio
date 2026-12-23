@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import * as THREE from "three";
-import { PortfolioModeSwitch } from "@/components/portfolio/PortfolioModeContext";
+import { PortfolioModeSwitch, usePortfolioMode } from "@/components/portfolio/PortfolioModeContext";
+import { createSafeWebGLRenderer, disposeSafeRenderer } from "@/components/horror/safeWebGL";
 import {
   EXPERIENCE_DOSSIERS,
   clamp,
@@ -57,6 +58,7 @@ export default function ExperienceView({
   const [cursorHovered, setCursorHovered] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
   const [macroZoomed, setMacroZoomed] = useState(false);
+  const { fallbackToLite } = usePortfolioMode();
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -72,11 +74,17 @@ export default function ExperienceView({
       });
     }
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: "high-performance",
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const renderer = createSafeWebGLRenderer(
+      mount,
+      {
+        antialias: true,
+        powerPreference: "high-performance",
+      },
+      fallbackToLite
+    );
+    if (!renderer) return;
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -105,7 +113,7 @@ export default function ExperienceView({
     const keyDeskLight = new THREE.SpotLight(0xffe1b5, 18, 28, 0.96, 0.92, 1.0);
     keyDeskLight.position.set(-5.2, 9.2, 3.6);
     keyDeskLight.castShadow = true;
-    keyDeskLight.shadow.mapSize.set(2048, 2048);
+    keyDeskLight.shadow.mapSize.set(1024, 1024);
     keyDeskLight.shadow.camera.near = 1.5;
     keyDeskLight.shadow.camera.far = 24;
     keyDeskLight.shadow.bias = -0.0003;
@@ -620,10 +628,9 @@ export default function ExperienceView({
       envRT.dispose();
       scene.environment = null;
 
-      renderer.dispose();
-      renderer.domElement.remove();
+      disposeSafeRenderer(renderer);
     };
-  }, [displayFontFamily, bodyFontFamily]);
+  }, [displayFontFamily, bodyFontFamily, fallbackToLite]);
 
   return (
     <main className="experience-room">

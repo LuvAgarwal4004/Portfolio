@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import * as THREE from "three";
-import { PortfolioModeSwitch } from "@/components/portfolio/PortfolioModeContext";
+import { PortfolioModeSwitch, usePortfolioMode } from "@/components/portfolio/PortfolioModeContext";
+import { createSafeWebGLRenderer, disposeSafeRenderer } from "@/components/horror/safeWebGL";
 import {
   PROJECTS,
   SLAB_W,
@@ -88,6 +89,7 @@ export default function ProjectsView({ displayFontFamily = "Cinzel, Georgia, ser
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const [phase, setPhase] = useState("overview"); // "overview" | "inspecting" | "open"
   const [cursorHovered, setCursorHovered] = useState(false);
+  const { fallbackToLite } = usePortfolioMode();
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -103,6 +105,16 @@ export default function ProjectsView({ displayFontFamily = "Cinzel, Georgia, ser
       });
     }
 
+    const renderer = createSafeWebGLRenderer(
+      mount,
+      {
+        antialias: true,
+        powerPreference: "high-performance",
+      },
+      fallbackToLite
+    );
+    if (!renderer) return;
+
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x05070c);
     scene.fog = new THREE.FogExp2(0x070a10, 0.022);
@@ -111,11 +123,7 @@ export default function ProjectsView({ displayFontFamily = "Cinzel, Georgia, ser
     camera.position.set(0, 4.2, 12.2);
     camera.lookAt(0, 1.0, -1.0);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: "high-performance",
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1035,10 +1043,9 @@ export default function ProjectsView({ displayFontFamily = "Cinzel, Georgia, ser
       envRT.dispose();
       scene.environment = null;
 
-      renderer.dispose();
-      renderer.domElement.remove();
+      disposeSafeRenderer(renderer);
     };
-  }, [displayFontFamily]);
+  }, [displayFontFamily, fallbackToLite]);
 
   const activeProject = selectedIndex !== null ? PROJECTS[selectedIndex] : null;
   const hoveredProject = hoveredIndex !== null ? PROJECTS[hoveredIndex] : null;
