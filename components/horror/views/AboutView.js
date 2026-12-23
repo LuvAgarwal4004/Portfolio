@@ -718,7 +718,7 @@ function makePolaroidMaps(onReady) {
         sx = (photoImg.width - sw) * 0.5;
       } else {
         sh = photoImg.width;
-        sy = (photoImg.height - sh) * 0.25;
+        sy = (photoImg.height - sh) * 0.16;
       }
 
       ctx.save();
@@ -830,7 +830,7 @@ function makePolaroidMaps(onReady) {
     bumpMap.needsUpdate = true;
     onReady?.();
   };
-  img.src = "/profile_pic.jpg";
+  img.src = "/profile_pic.png";
 
   return {
     map,

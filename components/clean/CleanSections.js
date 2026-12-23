@@ -107,7 +107,7 @@ export function HeroSection() {
               alt={`${PROFILE.name} portrait`}
               fill
               sizes="(max-width: 1024px) 100vw, 340px"
-              className="object-cover"
+              className="object-cover object-top"
               priority
             />
           </div>

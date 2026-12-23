@@ -8,7 +8,7 @@ export const PROFILE = {
     "2nd-year engineering undergrad crafting production-level web applications, React Native tools, and exploring security & robotics.",
   education: "Howrah Private School (Class XII) · Top Private Engineering College (WBJEE & JEE Mains)",
   futureInterest: "Electrical & Hardware Engineering · Robots & Drones",
-  photo: "/profile_pic.jpg",
+  photo: "/profile_pic.png",
   paragraphs: [
     "I'm Luv Agarwal, born and bred in Kolkata, West Bengal. From a young age, I was fascinated by technology, networking, and how systems work beneath the surface. As I grew, technology evolved alongside me at an exponential pace—and instead of watching it vanish ahead like a distant classmate, catching up to it became my obsession.",
     "Through Class 12 at a private school in Howrah, all I knew was basic computing and school-level Java. Cracking WBJEE alongside JEE Mains earned me a seat at a top private college—and the freedom to discover what truly spikes my adrenaline.",
