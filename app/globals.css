@@ -47,36 +47,6 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-.loader-container {
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(circle at center, #0f172a, #020617);
-  display: flex;
-  overflow: hidden;
-  justify-content: center;
-  align-items: center;
-}
-
-.loader-wrapper {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  backdrop-filter: blur(8px);
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-
-.loader-wrapper.show {
-  opacity: 1;
-  pointer-events: all;
-}
-
-.loader-wrapper.hide {
-  opacity: 0;
-  pointer-events: none;
-}
-
 canvas {
   position: absolute;
 }

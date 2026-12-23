@@ -4,7 +4,6 @@ import "./globals.css";
 // import Footer from "@/components/Footer";
 import SessionWrapper from "@/components/SessionWrapper";
 // import { CartProvider } from "@/context/CartContext";
-import RouteLoader from "@/components/RouteLoader";
 import { Toaster } from "react-hot-toast";
 import { PortfolioModeProvider } from "@/components/portfolio/PortfolioModeContext";
 // import { CheckoutProvider } from "@/context/CheckoutContext";
@@ -35,7 +34,6 @@ export default function RootLayout({ children }) {
           <PortfolioModeProvider>
             {/* <NotificationProvider /> */}
             {/* <CartProvider> */}
-              {/* <RouteLoader> */}
                 {/* <CheckoutProvider> */}
 
 
@@ -47,7 +45,6 @@ export default function RootLayout({ children }) {
                 </div>
                 {/* <Footer /> */}
                 {/* </CheckoutProvider> */}
-              {/* </RouteLoader> */}
             {/* </CartProvider> */}
           </PortfolioModeProvider>
         </SessionWrapper>
