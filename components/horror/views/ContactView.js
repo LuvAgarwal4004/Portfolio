@@ -9,10 +9,12 @@ import { PortfolioModeSwitch, usePortfolioMode } from "@/components/portfolio/Po
 import { createSafeWebGLRenderer, disposeSafeRenderer } from "@/components/horror/safeWebGL";
 import {
   CONTACT_ENTRIES,
+  DIAL_DIGITS,
   STOP_ANGLE,
   clamp,
   seededRand,
   getDigitBaseAngle,
+  getClickedNotebookContact,
   makeStudyEnv,
   makeDeskWoodTextures,
   buildRoyalRotaryTelephone,
@@ -39,11 +41,12 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
     ringPhone: () => {},
   });
 
-  const [viewMode, setViewModeState] = useState("desk"); // "desk" | "phone" | "notebook"
+  const [viewMode, setViewModeState] = useState("desk"); // "desk" | "phone" | "notebook" | "contact"
   const [dialedNumber, setDialedNumber] = useState("");
+  const [matchedEntry, setMatchedEntry] = useState(null);
   const [isRinging, setIsRinging] = useState(false);
   const [cursorHovered, setCursorHovered] = useState(false);
-  const [statusLabel, setStatusLabel] = useState("PUT FINGER IN A DIGIT & DRAG CLOCKWISE");
+  const [statusLabel, setStatusLabel] = useState("DIAL A 4-DIGIT CODE (1001-1004) OR CLICK LEDGER");
   const { fallbackToLite } = usePortfolioMode();
 
   useEffect(() => {
@@ -211,6 +214,12 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
     let deskScaleFactor = 1;
     let isPortrait = false;
     let ringTimer = 0;
+    let dialBuffer = "";
+    let focusedContactIdx = -1;
+    let pointerDownWasDialHole = false;
+    let ignoreCanvasClickUntil = 0;
+    const dialQueue = [];
+    const focusedWorldTarget = new THREE.Vector3(0.68, 0.18, 0.14);
 
     // Wheel physics state:
     // phase: "idle" | "dragging" | "autowind" | "returning"
@@ -259,12 +268,86 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
       return Math.atan2(ly, lx);
     };
 
+    const openExternalUrl = (url, label = "link") => {
+      let win = null;
+      try {
+        win = window.open(url, "_blank", "noopener,noreferrer");
+      } catch {
+        win = null;
+      }
+      if (!win) {
+        toast(`Popup blocked — click [OPEN ${label.toUpperCase()} ↗] below to open ${url}`, {
+          icon: "↗",
+          duration: 5500,
+        });
+        return false;
+      }
+      toast.success(`Opening ${label}: ${url}`);
+      return true;
+    };
+
+    const setMode = (mode) => {
+      activeMode = mode;
+      setViewModeState(mode);
+    };
+
+    const focusContactEntry = (idx, autoOpenHref = false) => {
+      const entry = CONTACT_ENTRIES[idx];
+      if (!entry) return;
+      focusedContactIdx = idx;
+      focusedWorldTarget.copy(notebook.getContactWorldPoint(idx));
+      notebook.pagesTex.setHighlightedIndex(idx);
+      setMatchedEntry(entry);
+      setMode("contact");
+
+      if (autoOpenHref && entry.href) {
+        setStatusLabel(`CODE ${entry.code} (${entry.label.toUpperCase()}) · OPENING LINK...`);
+        openExternalUrl(entry.href, entry.label);
+      } else {
+        setStatusLabel(
+          `CODE ${entry.code} · FOCUSED ${entry.label.toUpperCase()} (${entry.value})`
+        );
+        toast.success(`Zoomed to ${entry.label}: ${entry.value}`);
+      }
+    };
+
+    const startDigitSpin = (digit) => {
+      const idx = DIAL_DIGITS.indexOf(digit);
+      if (idx === -1) return false;
+      const baseA = getDigitBaseAngle(idx);
+      dialPhysics.phase = "autowind";
+      dialPhysics.digit = digit;
+      dialPhysics.maxTravel = baseA - STOP_ANGLE;
+      dialPhysics.currentTravel = 0;
+      dialPhysics.rawAccumCW = 0;
+      dialPhysics.movedDist = 0;
+      dialPhysics.registeredCurrentWind = false;
+      setStatusLabel(`DIALING "${digit}" CLOCKWISE...`);
+      return true;
+    };
+
     const commitDialedDigit = (digit) => {
-      setDialedNumber((prev) => {
-        const next = prev.length >= 14 ? digit : prev + digit;
-        setStatusLabel(`DIALED "${digit}" · BUFFER: ${next}`);
-        return next;
-      });
+      dialBuffer = dialBuffer.length >= 4 ? digit : dialBuffer + digit;
+      setDialedNumber(dialBuffer);
+
+      if (dialBuffer.length < 4) {
+        const remaining = 4 - dialBuffer.length;
+        setStatusLabel(`DIALED "${digit}" · CODE BUFFER: ${dialBuffer} (${remaining} MORE)`);
+        return;
+      }
+
+      const matchIdx = CONTACT_ENTRIES.findIndex((entry) => entry.code === dialBuffer);
+      if (matchIdx !== -1) {
+        ringTimer = 1.25;
+        setIsRinging(true);
+        focusContactEntry(matchIdx, true);
+        return;
+      }
+
+      setMatchedEntry(null);
+      notebook.pagesTex.setHighlightedIndex(-1);
+      setStatusLabel(`CODE "${dialBuffer}" NOT IN LEDGER — TRY 1001–1004`);
+      toast.error(`Code ${dialBuffer} not found — try 1001–1004`);
     };
 
     const triggerRingSequence = () => {
@@ -274,16 +357,17 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
       toast.success("Rotary exchange ringing");
     };
 
-    const setMode = (mode) => {
-      activeMode = mode;
-      setViewModeState(mode);
-    };
-
     actionsRef.current = {
       setViewMode: setMode,
       clearDial: () => {
+        dialQueue.length = 0;
+        dialBuffer = "";
+        focusedContactIdx = -1;
+        notebook.pagesTex.setHighlightedIndex(-1);
+        setMatchedEntry(null);
         setDialedNumber("");
-        setStatusLabel("PUT FINGER IN A DIGIT & DRAG CLOCKWISE");
+        setStatusLabel("DIAL A 4-DIGIT CODE (1001-1004) OR CLICK LEDGER");
+        if (activeMode === "contact") setMode("desk");
       },
       ringPhone: triggerRingSequence,
     };
@@ -371,49 +455,83 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
 
       // 1. Prioritize Dial Hole Interaction ("put our fingers into numbers & scroll clockwise").
       const dialHits = raycaster.intersectObjects(phone.holeHitMeshes, false);
-      if (dialHits.length > 0 && dialPhysics.phase === "idle") {
+      if (dialHits.length > 0) {
+        pointerDownWasDialHole = true;
         const hitObj = dialHits[0].object;
         const idx = hitObj.userData.dialIndex;
         const digit = hitObj.userData.dialDigit;
-        const baseA = getDigitBaseAngle(idx);
-        const maxTravel = baseA - STOP_ANGLE;
-        const startAng = getPointerAngleOnDial(ndcX, ndcY);
 
-        dialPhysics.phase = "dragging";
-        dialPhysics.digit = digit;
-        dialPhysics.maxTravel = maxTravel;
-        dialPhysics.currentTravel = 0;
-        dialPhysics.rawAccumCW = 0;
-        dialPhysics.prevPointerAngle = startAng ?? baseA;
-        dialPhysics.movedDist = 0;
-        dialPhysics.downX = event.clientX;
-        dialPhysics.downY = event.clientY;
-        dialPhysics.registeredCurrentWind = false;
-        setStatusLabel(`HOLD & SCROLL "${digit}" CLOCKWISE`);
+        if (dialPhysics.phase === "idle") {
+          const baseA = getDigitBaseAngle(idx);
+          const maxTravel = baseA - STOP_ANGLE;
+          const startAng = getPointerAngleOnDial(ndcX, ndcY);
+
+          dialPhysics.phase = "dragging";
+          dialPhysics.digit = digit;
+          dialPhysics.maxTravel = maxTravel;
+          dialPhysics.currentTravel = 0;
+          dialPhysics.rawAccumCW = 0;
+          dialPhysics.prevPointerAngle = startAng ?? baseA;
+          dialPhysics.movedDist = 0;
+          dialPhysics.downX = event.clientX;
+          dialPhysics.downY = event.clientY;
+          dialPhysics.registeredCurrentWind = false;
+          setStatusLabel(`HOLD & SCROLL "${digit}" CLOCKWISE`);
+        } else if (dialQueue.length < 4) {
+          dialQueue.push(digit);
+        }
         return;
       }
 
-      // 2. Handset Click -> Rings Telephone!
-      const handsetHits = raycaster.intersectObject(phone.handsetGroup, true);
-      if (handsetHits.length > 0) {
+      pointerDownWasDialHole = false;
+    };
+
+    const handleCanvasClick = (event) => {
+      if (performance.now() < ignoreCanvasClickUntil) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const ndcX = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
+      const ndcY = clamp(-((event.clientY - rect.top) / rect.height) * 2 + 1, -1, 1);
+      raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
+
+      // Do not open ledger links when clicking directly on dial holes.
+      if (raycaster.intersectObjects(phone.holeHitMeshes, false).length > 0) return;
+
+      // Handset Click -> Rings Telephone!
+      if (raycaster.intersectObject(phone.handsetGroup, true).length > 0) {
         triggerRingSequence();
         return;
       }
 
-      // 3. Rusty Notebook Pages Click -> Open GitHub URL if clicked directly, or toggle close-up zoom!
+      // Rusty Notebook Pages Click -> Open link URL in trusted click activation or zoom!
       const nbHits = raycaster.intersectObject(notebook.pagesMesh, false);
       if (nbHits.length > 0) {
-        const uv = nbHits[0].uv;
-        if (uv) {
-          const canvasX = uv.x * 1440;
-          const canvasY = (1 - uv.y) * 980;
-          // Left page GitHub row sits around x < 720, y in [570..715].
-          if (canvasX < 720 && canvasY >= 570 && canvasY <= 715) {
-            window.open("https://github.com/LuvAgarwal4004", "_blank", "noopener,noreferrer");
-            toast.success("Opening GitHub profile");
+        const contactHit = getClickedNotebookContact(nbHits[0].uv);
+        if (contactHit) {
+          const { index, entry } = contactHit;
+          const wasSameFocused = activeMode === "contact" && focusedContactIdx === index;
+
+          if (entry.href) {
+            focusedContactIdx = index;
+            focusedWorldTarget.copy(notebook.getContactWorldPoint(index));
+            notebook.pagesTex.setHighlightedIndex(index);
+            setMatchedEntry(entry);
+            setMode("contact");
+            openExternalUrl(entry.href, entry.label);
+            setStatusLabel(`${entry.label.toUpperCase()} (${entry.code}) · OPENING LINK`);
             return;
           }
+
+          if (wasSameFocused) {
+            setMode("notebook");
+            setStatusLabel("READING FULL CONTACT LEDGER · DIAL 1001–1004 TO FOCUS");
+          } else {
+            focusContactEntry(index, false);
+          }
+          return;
         }
+
         setMode(activeMode === "notebook" ? "desk" : "notebook");
         return;
       }
@@ -425,6 +543,11 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
     };
 
     const handlePointerUp = () => {
+      if (pointerDownWasDialHole) {
+        ignoreCanvasClickUntil = performance.now() + 80;
+        pointerDownWasDialHole = false;
+      }
+
       if (dialPhysics.phase !== "dragging") return;
 
       // Quick tap without dragging far triggers smooth automated full clockwise wind-up first!
@@ -444,8 +567,24 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
     };
 
     const handleKeyDown = (event) => {
+      if (
+        event.target instanceof HTMLElement &&
+        ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName)
+      ) {
+        return;
+      }
+
       if (event.key === "Escape" && activeMode !== "desk") {
         setMode("desk");
+        return;
+      }
+
+      if (/^[0-9]$/.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        if (dialPhysics.phase === "idle") {
+          startDigitSpin(event.key);
+        } else if (dialQueue.length < 4) {
+          dialQueue.push(event.key);
+        }
       }
     };
 
@@ -456,6 +595,7 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
     window.addEventListener("pointerup", handlePointerUp, { passive: true });
     window.addEventListener("keydown", handleKeyDown);
     renderer.domElement.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    renderer.domElement.addEventListener("click", handleCanvasClick);
     resize();
 
     // 7. Camera Target Modes & Animation Loop.
@@ -472,7 +612,7 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
       prevTime = now;
       const elapsed = now / 1000;
 
-      // A. Compute Camera Goal: Top-to-Bottom Overview for Crisp Reading vs Close Phone/Notebook Focus.
+      // A. Compute Camera Goal: Top-to-Bottom Overview vs Focused Phone, Notebook, or Dialed Contact Line.
       if (activeMode === "phone") {
         camPosGoal.set(
           -1.26 + pointerNdc.x * 0.1,
@@ -480,6 +620,14 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
           1.76
         );
         camLookGoal.set(-1.38, 0.62, 0.42);
+      } else if (activeMode === "contact") {
+        const contactZoomHeight = isPortrait ? 1.82 : 1.16;
+        camPosGoal.set(
+          focusedWorldTarget.x + pointerNdc.x * 0.04,
+          focusedWorldTarget.y + contactZoomHeight,
+          focusedWorldTarget.z + 0.24 + pointerNdc.y * 0.04
+        );
+        camLookGoal.set(focusedWorldTarget.x, focusedWorldTarget.y, focusedWorldTarget.z);
       } else if (activeMode === "notebook") {
         const nbZoomDist = isPortrait ? 3.2 : 2.08;
         camPosGoal.set(
@@ -507,7 +655,7 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
 
       // B. Update Clockwise Rotary Wheel Spring-Governor Physics!
       if (dialPhysics.phase === "autowind") {
-        const windSpeed = 7.4;
+        const windSpeed = dialQueue.length > 0 ? 13.0 : 9.4;
         dialPhysics.currentTravel += windSpeed * dt;
         if (dialPhysics.currentTravel >= dialPhysics.maxTravel) {
           dialPhysics.currentTravel = dialPhysics.maxTravel;
@@ -516,16 +664,22 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
         }
       } else if (dialPhysics.phase === "returning") {
         // Constant mechanical governor wind-back speed + subtle pulse ratchet modulation!
-        const govSpeed = 3.45 + Math.sin(dialPhysics.currentTravel * 14) * 0.35;
+        const baseGov = dialQueue.length > 0 ? 7.2 : 4.85;
+        const govSpeed = baseGov + Math.sin(dialPhysics.currentTravel * 14) * 0.35;
         dialPhysics.currentTravel = Math.max(0, dialPhysics.currentTravel - govSpeed * dt);
         if (dialPhysics.currentTravel <= 0.001) {
           dialPhysics.currentTravel = 0;
           dialPhysics.phase = "idle";
           dialPhysics.handBounce = 0.04;
-          if (dialPhysics.registeredCurrentWind) {
-            commitDialedDigit(dialPhysics.digit);
-          }
+          const shouldCommit = dialPhysics.registeredCurrentWind;
+          const finishedDigit = dialPhysics.digit;
           dialPhysics.registeredCurrentWind = false;
+          if (shouldCommit) {
+            commitDialedDigit(finishedDigit);
+          }
+          if (dialQueue.length > 0) {
+            startDigitSpin(dialQueue.shift());
+          }
         }
       }
 
@@ -545,7 +699,11 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
           setIsRinging(false);
           phone.handsetGroup.position.y = 1.18;
           phone.handsetGroup.rotation.z = 0;
-          setStatusLabel("LINE IDLE · DIAL OR CHECK CONTACT NOTES");
+          setStatusLabel(
+            activeMode === "contact"
+              ? "CHANNEL FOCUSED · DIAL ANOTHER 4-DIGIT CODE OR [FULL DESK]"
+              : "LINE IDLE · DIAL 1001–1004 OR CHECK CONTACT NOTES"
+          );
         }
       }
 
@@ -575,6 +733,7 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
       window.removeEventListener("pointerup", handlePointerUp);
       window.removeEventListener("keydown", handleKeyDown);
       renderer.domElement.removeEventListener("pointerdown", handlePointerDown);
+      renderer.domElement.removeEventListener("click", handleCanvasClick);
 
       scene.traverse((obj) => {
         if (obj.isMesh || obj.isPoints) {
@@ -661,6 +820,11 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
               {dialedNumber}
             </span>
           )}
+          {matchedEntry && (
+            <span className="dial-match-chip">
+              [{matchedEntry.code}] {matchedEntry.label}: {matchedEntry.value}
+            </span>
+          )}
         </div>
 
         <div className="contact-ctrl-row">
@@ -709,7 +873,7 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
             href={CONTACT_ENTRIES[2].href}
             target="_blank"
             rel="noopener noreferrer"
-            className="hud-ctrl-btn is-link"
+            className={`hud-ctrl-btn is-link ${matchedEntry?.href ? "is-matched" : ""}`}
           >
             [OPEN GITHUB ↗]
           </a>
@@ -946,6 +1110,15 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
           font: 700 11px var(--font-geist-mono), monospace;
           letter-spacing: 2px;
         }
+        .dial-match-chip {
+          padding: 3px 10px;
+          border: 1px solid rgba(218, 92, 68, 0.65);
+          border-radius: 3px;
+          background: rgba(74, 18, 14, 0.88);
+          color: #fff2da;
+          font: 700 9.5px var(--font-geist-mono), monospace;
+          letter-spacing: 1px;
+        }
         .contact-ctrl-row {
           display: flex;
           gap: 7px;
@@ -976,6 +1149,12 @@ export default function ContactView({ displayFontFamily = "Cinzel, Georgia, seri
         .hud-ctrl-btn.is-link {
           border-color: rgba(140, 172, 224, 0.52);
           color: #dce8ff;
+        }
+        .hud-ctrl-btn.is-link.is-matched {
+          border-color: rgba(245, 200, 108, 0.92);
+          background: rgba(74, 24, 18, 0.92);
+          color: #fff7dc;
+          box-shadow: 0 0 14px rgba(245, 194, 96, 0.45);
         }
         .entry-veil {
           position: fixed;

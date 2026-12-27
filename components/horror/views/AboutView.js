@@ -511,7 +511,7 @@ function makeRustyPaperMaps() {
   const fields = [
     ["ORIGIN", "Kolkata & Howrah, West Bengal", 645, 396],
     ["STATUS", "B.Tech · 2nd Year (WBJEE)", 1210, 396],
-    ["FOCUS", "Web · Apps · Cyber · Robotics", 645, 514],
+    ["FOCUS", "Web · Apps · AI · Cybersecurity", 645, 514],
     ["DISPATCH", "luvag0707@gmail.com", 1210, 514],
   ];
 
@@ -561,7 +561,7 @@ function makeRustyPaperMaps() {
     "I'm Luv Agarwal, born and bred in Kolkata, West Bengal. From a young age, I was fascinated by technology, networking, and how systems work beneath the surface. As I grew, technology evolved alongside me at an exponential pace—and instead of watching it vanish ahead like a distant classmate, catching up to it became my obsession.",
     "Through Class 12 at a private school in Howrah, all I knew was basic computing and school-level Java. Cracking WBJEE alongside JEE Mains earned me a seat at a top private college—and the freedom to discover what truly spikes my adrenaline.",
     "I learned web development from scratch, built half a dozen websites, and worked with real-world clients for true field experience—then quickly moved into app development with React. Now in my 2nd year, I've stepped into cybersecurity, diving into OSINT, Google Dorks, and networking.",
-    "Still, a restless curiosity for electrical and hardware engineering remains—robots and drones have fascinated me since childhood, even if I haven't built in that space yet. The deeper I go into engineering, the clearer it gets: knowledge here is like drinking an ocean—a vast, bottomless void of possibilities waiting to be discovered.",
+    "The deeper I go into software engineering and security, the clearer it gets: knowledge in this field is like drinking an ocean—a vast, bottomless void of possibilities waiting to be explored and built.",
   ];
 
   const drawWrapped = (text, startX, startY, maxWidth, lineHeight) => {
@@ -604,7 +604,7 @@ function makeRustyPaperMaps() {
   ctx.fillStyle = "rgba(38, 24, 14, 0.90)";
   ctx.font = "bold 20px 'Courier New', monospace";
   ctx.fillText(
-    "TRAIL: WEB DEV · APPS · REACT · CYBERSECURITY (OSINT / DORKS) · ROBOTICS & HARDWARE",
+    "TRAIL: WEB DEV · APPS · REACT · AI SYSTEMS · CYBERSECURITY (OSINT / DORKS)",
     118,
     footerLineY + 44
   );

@@ -3,29 +3,48 @@ import * as THREE from "three";
 export const CONTACT_ENTRIES = [
   {
     key: "whatsapp",
+    code: "1001",
     label: "WhatsApp No.",
     value: "xxx",
     href: null,
   },
   {
     key: "phone",
+    code: "1002",
     label: "Phone No.",
     value: "xxx",
     href: null,
   },
   {
     key: "github",
+    code: "1003",
     label: "GitHub",
     value: "https://github.com/LuvAgarwal4004",
     href: "https://github.com/LuvAgarwal4004",
   },
   {
     key: "linkedin",
+    code: "1004",
     label: "LinkedIn",
     value: "xxx",
     href: null,
   },
 ];
+
+export function getClickedNotebookContact(uv) {
+  if (!uv) return null;
+  const canvasX = uv.x * 1440;
+  const canvasY = (1 - uv.y) * 980;
+  if (canvasX < 80 || canvasX > 716) return null;
+
+  for (let idx = 0; idx < CONTACT_ENTRIES.length; idx++) {
+    const baseY = 278 + idx * 162;
+    if (canvasY >= baseY - 48 && canvasY <= baseY + 112) {
+      return { index: idx, entry: CONTACT_ENTRIES[idx] };
+    }
+  }
+  return null;
+}
 
 // Rotary dial geometry constants (angles in dial XY plane, clockwise = negative Z rotation).
 export const DIAL_RADIUS = 0.54;
@@ -789,7 +808,11 @@ export function makeNotebookPagesTextures(displayFont, maxAniso = 4) {
   bCanvas.height = h;
   const bCtx = bCanvas.getContext("2d");
 
+  let currentFont = displayFont;
+  let highlightedIdx = -1;
+
   const drawPages = (dispFont) => {
+    currentFont = dispFont;
     const rand = seededRand(4109);
 
     // Aged antique parchment-tan notebook with warm darker rusty outer vignette so ink pops effortlessly.
@@ -882,29 +905,53 @@ export function makeNotebookPagesTextures(displayFont, maxAniso = 4) {
     ctx.font = `700 44px ${dispFont}, Georgia, serif`;
     ctx.fillText("MY CONTACTS", leftStartX, 168);
 
-    const entries = [
-      { label: "WhatsApp No. —", value: CONTACT_ENTRIES[0].value, isLink: false },
-      { label: "Phone No. —", value: CONTACT_ENTRIES[1].value, isLink: false },
-      { label: "GitHub —", value: CONTACT_ENTRIES[2].value, isLink: true },
-      { label: "LinkedIn —", value: CONTACT_ENTRIES[3].value, isLink: false },
-    ];
-
-    entries.forEach((entry, idx) => {
+    CONTACT_ENTRIES.forEach((entry, idx) => {
       const baseY = 278 + idx * 162;
+      const isLink = Boolean(entry.href);
+      const isHighlighted = idx === highlightedIdx;
 
-      ctx.fillStyle = "#4d2817";
+      if (isHighlighted) {
+        ctx.save();
+        ctx.fillStyle = "rgba(156, 36, 22, 0.14)";
+        ctx.fillRect(136, baseY - 40, 542, isLink ? 142 : 116);
+        ctx.strokeStyle = "rgba(138, 22, 18, 0.85)";
+        ctx.lineWidth = 3.2;
+        ctx.strokeRect(136, baseY - 40, 542, isLink ? 142 : 116);
+        ctx.restore();
+      }
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = isHighlighted ? "#7a1410" : "#4d2817";
       ctx.font = `700 28px ${dispFont}, Georgia, serif`;
-      ctx.fillText(entry.label, leftStartX, baseY);
+      ctx.fillText(`${entry.label} —`, leftStartX, baseY);
 
-      ctx.fillStyle = entry.isLink ? "#102046" : "#0b0806";
+      // Stamped 4-digit rotary dial code badge beside every channel.
+      const badgeW = 136;
+      const badgeH = 34;
+      const badgeX = 668 - badgeW;
+      const badgeY = baseY - 26;
+      ctx.save();
+      ctx.fillStyle = isHighlighted ? "rgba(128, 20, 18, 0.94)" : "rgba(38, 22, 14, 0.88)";
+      ctx.fillRect(badgeX, badgeY, badgeW, badgeH);
+      ctx.strokeStyle = isHighlighted ? "#f0c975" : "rgba(132, 46, 28, 0.88)";
+      ctx.lineWidth = isHighlighted ? 2.4 : 1.6;
+      ctx.strokeRect(badgeX, badgeY, badgeW, badgeH);
+      ctx.fillStyle = isHighlighted ? "#fff1d0" : "#ecd5ac";
+      ctx.font = `700 20px "Courier New", monospace`;
+      ctx.textAlign = "center";
+      ctx.fillText(`DIAL ${entry.code}`, badgeX + badgeW * 0.5, badgeY + 23);
+      ctx.restore();
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = isLink ? "#102046" : "#0b0806";
       const valFont =
         entry.value.length > 26
-          ? `700 27px "Courier New", monospace`
+          ? `700 25px "Courier New", monospace`
           : `700 42px "Courier New", monospace`;
       ctx.font = valFont;
       ctx.fillText(entry.value, leftStartX, baseY + 52);
 
-      if (entry.isLink) {
+      if (isLink) {
         const uw = ctx.measureText(entry.value).width;
         ctx.strokeStyle = "#142a5c";
         ctx.lineWidth = 2.8;
@@ -914,8 +961,8 @@ export function makeNotebookPagesTextures(displayFont, maxAniso = 4) {
         ctx.stroke();
 
         ctx.fillStyle = "#6e1c1c";
-        ctx.font = `700 18px "Courier New", monospace`;
-        ctx.fillText("[CLICK LINE TO OPEN]", leftStartX, baseY + 86);
+        ctx.font = `700 17px "Courier New", monospace`;
+        ctx.fillText(`[CLICK OR DIAL ${entry.code} TO OPEN]`, leftStartX, baseY + 86);
       }
     });
 
@@ -935,16 +982,16 @@ export function makeNotebookPagesTextures(displayFont, maxAniso = 4) {
     ctx.fillText("FIELD LEDGER", rightStartX, 168);
 
     ctx.fillStyle = "#221a14";
-    ctx.font = `600 27px Georgia, serif`;
+    ctx.font = `600 26px Georgia, serif`;
     [
       "Direct transmission channels",
       "recorded inside this rust-bound",
       "notebook.",
       "",
-      "Place your finger in any number",
-      "on the brown rotary dial beside",
-      "this ledger and scroll clockwise",
-      "to the stop hook to ring.",
+      "Dial any 4-digit code beside",
+      "a channel on the rotary wheel",
+      "(or press 0-9) to zoom straight",
+      "to it & launch linked channels.",
     ].forEach((line, idx) => {
       if (line) ctx.fillText(line, rightStartX, 274 + idx * 54);
     });
@@ -975,6 +1022,13 @@ export function makeNotebookPagesTextures(displayFont, maxAniso = 4) {
     bumpMap,
     redraw(nextFont) {
       drawPages(nextFont);
+      map.needsUpdate = true;
+    },
+    setHighlightedIndex(nextIndex) {
+      const normalized = typeof nextIndex === "number" ? nextIndex : -1;
+      if (normalized === highlightedIdx) return;
+      highlightedIdx = normalized;
+      drawPages(currentFont);
       map.needsUpdate = true;
     },
   };
@@ -1091,11 +1145,24 @@ export function buildRustyNotebook(displayFont, maxAniso = 4) {
   ribbonMesh.rotation.y = 0.18;
   nbGroup.add(ribbonMesh);
 
+  const getContactWorldPoint = (index) => {
+    const safeIdx = Math.max(0, Math.min(CONTACT_ENTRIES.length - 1, index));
+    const canvasX = 408;
+    const canvasY = 278 + safeIdx * 162 + 30;
+    const localX = (canvasX / 1440 - 0.5) * bookW;
+    const localZ = (canvasY / 980 - 0.5) * bookD;
+    const normX = Math.abs(localX) / (bookW * 0.5);
+    const localY = 0.135 + Math.sin(normX * Math.PI) * 0.075 + (1 - Math.exp(-normX * 8)) * 0.045;
+    nbGroup.updateMatrixWorld(true);
+    return nbGroup.localToWorld(new THREE.Vector3(localX, localY, localZ));
+  };
+
   return {
     nbGroup,
     pagesMesh,
     coverMesh,
     pagesTex,
+    getContactWorldPoint,
   };
 }
 

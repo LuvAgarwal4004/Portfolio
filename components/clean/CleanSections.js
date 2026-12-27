@@ -330,9 +330,9 @@ export function AboutSection({ showHeaderLink = false }) {
             </div>
             <div>
               <dt className="font-mono text-[10px] uppercase tracking-wider text-[#7d766a]">
-                Next Frontier
+                Core Focus
               </dt>
-              <dd className="mt-1 font-medium text-[#171614]">{PROFILE.futureInterest}</dd>
+              <dd className="mt-1 font-medium text-[#171614]">{PROFILE.currentFocus}</dd>
             </div>
           </dl>
         </aside>
@@ -446,8 +446,8 @@ export function ContactSection({ showHeaderLink = false }) {
           </h3>
           <p className="mt-3 text-sm leading-relaxed text-[#4f4a42]">
             Whether you need a production website, custom full-stack build, bug &amp; security audit,
-            or want to collaborate on software or robotics ideas, all verified channels are listed
-            directly beside this note.
+            or want to collaborate on web, mobile, or security engineering work, all verified channels
+            are listed directly beside this note.
           </p>
         </div>
 

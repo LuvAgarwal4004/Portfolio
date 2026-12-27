@@ -5,15 +5,15 @@ export const PROFILE = {
   tagline: "Full-Stack Web Developer · Cross-Platform App Builder · Cybersecurity Explorer",
   headline: "Building secure web systems, mobile assistants, and thoughtful software.",
   subheadline:
-    "2nd-year engineering undergrad crafting production-level web applications, React Native tools, and exploring security & robotics.",
+    "2nd-year engineering undergrad crafting production-level web applications, React Native tools, and exploring practical cybersecurity.",
   education: "Howrah Private School (Class XII) · Top Private Engineering College (WBJEE & JEE Mains)",
-  futureInterest: "Electrical & Hardware Engineering · Robots & Drones",
+  currentFocus: "Full-Stack Architecture · Applied AI · Cybersecurity",
   photo: "/profile_pic.png",
   paragraphs: [
     "I'm Luv Agarwal, born and bred in Kolkata, West Bengal. From a young age, I was fascinated by technology, networking, and how systems work beneath the surface. As I grew, technology evolved alongside me at an exponential pace—and instead of watching it vanish ahead like a distant classmate, catching up to it became my obsession.",
     "Through Class 12 at a private school in Howrah, all I knew was basic computing and school-level Java. Cracking WBJEE alongside JEE Mains earned me a seat at a top private college—and the freedom to discover what truly spikes my adrenaline.",
     "I learned web development from scratch, built half a dozen websites, and worked with real-world clients for true field experience—then quickly moved into app development with React. Now in my 2nd year, I've stepped into cybersecurity, diving into OSINT, Google Dorks, and networking.",
-    "Still, a restless curiosity for electrical and hardware engineering remains—robots and drones have fascinated me since childhood, even if I haven't built in that space yet. The deeper I go into engineering, the clearer it gets: knowledge here is like drinking an ocean—a vast, bottomless void of possibilities waiting to be discovered.",
+    "The deeper I go into software engineering and security, the clearer it gets: knowledge in this field is like drinking an ocean—a vast, bottomless void of possibilities waiting to be explored and built.",
   ],
 };
 
